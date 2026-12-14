@@ -65,7 +65,7 @@ const canonicalURL = new URL(canonical ?? Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#10254a" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="/icone-192.png"/>
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <title>{titreComplet}</title>
     {description && <meta name="description" content={description} />}
     {robotsContent && <meta name="robots" content={robotsContent} />}
@@ -93,7 +93,9 @@ const canonicalURL = new URL(canonical ?? Astro.url.pathname, Astro.site);
     <meta name="twitter:description" content={ogDescription} />
     <meta name="twitter:image" content={ogImageURL.href} />
 
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48 64x64" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=or-nuit" />
     <link rel="alternate" type="application/rss+xml" title="SeneSource" href="/feed.xml" />
     {(Astro.url.pathname === '/' ? [
       'public-sans-latin-900-normal', 'newsreader-latin-700-normal', 'newsreader-latin-700-italic'
