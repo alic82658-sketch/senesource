@@ -92,34 +92,11 @@ const canonicalURL = new URL(canonical ?? Astro.url.pathname, Astro.site);
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title="SeneSource" href="/feed.xml" />
-    <link
-      rel="preload"
-      href="/fonts/newsreader-normal-400-500-latin.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/newsreader-italic-400-latin.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/public-sans-normal-400-600-latin.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/ibm-plex-mono-normal-400-latin.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    {(Astro.url.pathname === '/' ? [
+      'public-sans-latin-900-normal', 'newsreader-latin-700-normal', 'newsreader-latin-700-italic'
+    ] : [
+      'newsreader-normal-400-500-latin','public-sans-normal-400-600-latin','ibm-plex-mono-normal-400-latin'
+    ]).map(nom => <link rel="preload" href={'/fonts/'+nom+'.woff2'} as="font" type="font/woff2" crossorigin />)}
     <!-- Données structurées et métadonnées propres à la page (JSON-LD…). -->
     <slot name="head" />
   </head>

@@ -9,7 +9,7 @@
 export const SITE_NOM = 'SeneSource';
 /** Signataire des articles et directeur de la publication (tâche 3). */
 export const AUTEUR = 'Mouhamadou Fadal Diouf';
-export const SITE_SLOGAN = 'L’actualité qui vous instruit.';
+export const SITE_SLOGAN = 'Pas de buzz. De l’info avec des sources.';
 export const SITE_DESCRIPTION =
   'SeneSource explique l’actualité sénégalaise à partir des faits, des documents et de leurs conséquences concrètes.';
 export const SITE_CONTACT = 'contact@senesource.com';
@@ -25,6 +25,7 @@ export function editeurLD(site: URL) {
     '@type': 'Organization',
     '@id': abs('/#organisation', site),
     name: SITE_NOM,
+    slogan: SITE_SLOGAN,
     url: abs('/', site),
     logo: {
       '@type': 'ImageObject',

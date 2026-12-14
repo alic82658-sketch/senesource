@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SeneSource">
-  <rect width="64" height="64" rx="8" fill="#17161A"/>
-  <text x="10" y="51" fill="#FFFFFF" font-family="Georgia, 'Times New Roman', serif" font-size="48" font-weight="700">S</text>
-  <text x="43" y="24" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="16" font-weight="700">1</text>
+ <rect width="64" height="64" rx="11" fill="#153bc1"/>
+ <text x="10" y="51" fill="#fff" font-family="Georgia,serif" font-size="52" font-weight="700">S</text>
+ <text x="42" y="25" fill="#ffda24" font-family="Arial,sans-serif" font-size="20" font-weight="900">1</text>
 </svg>

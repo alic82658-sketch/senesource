@@ -1,271 +1,191 @@
 ---
 import Base from '../layouts/Base.astro';
-import EnTete from '../components/layout/EnTete.astro';
-import ImageDossier from '../components/editorial/ImageDossier.astro';
-import CarteDossier from '../components/editorial/CarteDossier.astro';
-import MarqueSeneSource from '../components/layout/MarqueSeneSource.astro';
-import { listeDossiers, collecte, dateComplete, dateHeureDakar, ponctuationInsecable } from '../lib/contenu';
-import { organisationEtSiteLD } from '../lib/jsonld';
+import { RUBRIQUES } from '../lib/rubriques';
+import { dossiersAvecPage, ponctuationInsecable, type Dossier } from '../lib/contenu';
+import { SITE_SLOGAN, SITE_DESCRIPTION, organisationEtSiteLD } from '../lib/jsonld';
+import OutilsLecture from '../components/une/OutilsLecture.astro';
+import Motif from '../components/une/Motif.astro';
+import Icone from '../components/une/Icone.astro';
+import regions from '../components/une/electricite.json';
+import '../styles/une.css';
 
-// Données structurées de l'accueil (invisibles) : Organization + WebSite.
-const jsonLd = organisationEtSiteLD(Astro.site!);
-
-const dossiers = await listeDossiers();
-const une = dossiers.find((d) => d.pageComplete) ?? dossiers[0]!;
-const autres = dossiers.filter((d) => d.slug !== une.slug);
-const jUne = collecte(une);
-const urlUne = `/article/${une.slug}/`;
-const uneResume = ponctuationInsecable(une.verdict?.resumeCourt ?? une.resume ?? '');
-const uneDate = une.misAJourA
-  ? `Mis à jour le ${dateHeureDakar(une.misAJourA)} — heure de Dakar`
-  : une.misAJourLe
-    ? `Mis à jour le ${dateComplete(une.misAJourLe)}`
-    : une.publieA
-      ? `Publié le ${dateHeureDakar(une.publieA)} — heure de Dakar`
-      : une.ouvertLe
-        ? `Publié le ${dateComplete(une.ouvertLe)}`
-        : '';
-// Date du bandeau d'en-tête. Calculée au build : elle sert de valeur de repli
-// (les visiteurs sans JS voient la date du dernier déploiement). Un petit
-// script en ligne la réactualise au jour réel du visiteur (voir plus bas).
-const dateHeader = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'long' }).format(new Date());
+const dossiers = await dossiersAvecPage();
+const une = dossiers.find(d=>d.statut==='publie')!;
+const photo = une.illustration;
+const hajj = une.slug==='072-hajj-2027-senegal-solde-pelerinage';
+const urlUne = '/article/'+une.slug+'/';
+const dateDossier = (d: Dossier) => d.misAJourA ?? d.misAJourLe ?? d.publieA ?? d.ouvertLe ?? '';
+const court = (v: string) => v ? new Date(v).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Dakar'}) : '';
+const jourEdition = new Date(dateDossier(une)).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Dakar'});
 ---
+<Base titre={'SeneSource — '+SITE_SLOGAN} description={SITE_DESCRIPTION}>
+<Fragment slot="head">
+  <meta name="theme-color" content="#153bc1" />
+  {organisationEtSiteLD(Astro.site!).map(obj=><script is:inline type="application/ld+json" set:html={JSON.stringify(obj)} />)}
+</Fragment>
 
-<Base
-  titre="SeneSource — L’actualité qui vous instruit"
-  description="SeneSource explique l’actualité sénégalaise à partir des faits, des documents et de leurs conséquences concrètes."
->
-  <Fragment slot="head">
-    {jsonLd.map((objet) => (
-      <script is:inline type="application/ld+json" set:html={JSON.stringify(objet)} />
-    ))}
-  </Fragment>
+<a class="skip" href="#une">Aller à la une</a>
+<header id="debut">
+<div class="wrap mast">
+<div class="mastLeft"><button class="symbol" aria-label="Menu et options de lecture" data-open="menu"><Icone nom="menu" /></button><span class="date">Édition du {jourEdition}</span></div>
+<a class="brand" href="/" aria-label="SeneSource, accueil"><span class="mark" aria-hidden="true">S<sup>1</sup></span><b>Sene<span>Source</span></b></a>
+<div class="mastRight"><button class="propose" data-open="suggest"><Icone nom="ask" /> Une info à vérifier&nbsp;?</button><button class="symbol marques" data-open="favoris" aria-label="Mes dossiers" title="Mes dossiers"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span id="maj" hidden></span></button><button class="symbol" aria-label="Rechercher un article ou une région" data-open="find"><Icone nom="search" /></button></div>
+</div>
+<div class="promise"><Motif /><div class="message"><strong>Pas de buzz.</strong> <em>De l’info avec des sources.</em></div><Motif /></div>
+</header>
+<nav class="mainnav" aria-label="Parcourir SeneSource"><div class="wrap menurow">
+<a class="current" href="#une">À la une</a><a class="desk" href="#fil">Le fil</a><a href="#verif">Vérifications</a><a href="#regions">Régions</a><a href="#pratique">Vie pratique</a><a class="desk" href="/rubrique/politique/">Politique</a><a class="desk" href="/rubrique/economie/">Économie</a><a class="desk" href="/rubrique/sport/">Sport</a><button class="tv" data-time="0"><Icone nom="play" /> <span class="desk">SeneSource&nbsp;</span>TV</button>
+</div></nav>
+<main class="wrap">
+<section class="ticker" aria-label="Les titres du jour">
+<button type="button" class="flash" data-open="allnews"><i></i><span>Le fil<small>14 déc.</small></span></button>
+<div class="news-title" aria-live="off"><a id="instant" href="https://aps.sn/kaffrine-un-reseau-ambitionne-de-former-500-jeunes-aux-metiers-de-la-transformation-agroalimentaire/">À Kaffrine, un réseau veut former des jeunes à l’agroalimentaire</a></div>
+<div class="tickerControls"><button aria-label="Titre précédent" id="back"><Icone nom="prev" /></button><button id="pause" aria-label="Suspendre le défilement"><b aria-hidden="true"></b></button><button aria-label="Titre suivant" id="next"><Icone nom="next" /></button></div>
+</section>
+<div class="layout">
+<article class="lead" id="une">
+  {photo && <figure>
+    <a class="poster" href={urlUne} aria-label={'Lire '+une.titre}>
+      <picture>
+      {hajj && <source media="(max-width: 760px)" srcset="/illustrations/072-hajj-mecque-mobile.webp" />}
+      <img src={photo.src} alt={photo.alt} fetchpriority="high" decoding="async" width={photo.largeur} height={photo.hauteur}  style={'object-position:'+((photo.focal?.x??.5)*100)+'% '+((photo.focal?.y??.5)*100)+'%'} />
+      </picture>
+      <span class="category">{hajj?'Hajj 2027':une.categorie}</span>
+    </a>
+    {photo.credit && <a class="credit" href={photo.sourceUrl??urlUne}>{hajj?'Illustration · ':''}{photo.credit}</a>}
+  </figure>}
+  <h1><a href={urlUne}>{hajj?<>Qui doit encore verser <span>150 000&nbsp;F&nbsp;CFA pour le Hajj&nbsp;?</span></>:une.titreCourt??une.titre}</a></h1>
+  <p class="leadText">{ponctuationInsecable(une.resume??une.verdict?.resumeCourt??'')}</p>
+  <div class="actions">
+    <a class="solid" href={urlUne}>Lire l’article <Icone nom="arrow" /></a>
+    {une.pieces.length>0 && <a class="flat" id={hajj?'lire-document':undefined} href={hajj?'/une/hajj-2027-communique.jpeg':urlUne+'#sources'}><Icone nom="doc" /> {hajj?'Voir le communiqué':'Voir les sources'}</a>}
+  </div>
+  <OutilsLecture dossier={une} accueil />
+</article>
+<aside class="feed" id="fil">
+<div class="title"><h2>Le fil <span class="petiteDate">du 14 déc.</span></h2><button class="see" data-open="allnews">Tout voir <Icone nom="next" /></button></div>
+<div class="stream">
+<button class="brief" data-open="compare"><div class="cbnVideo"><img loading="lazy" decoding="async" src="/une/jallale-tv.webp" alt="Cheikh Bara Ndiaye face à la presse, image de Jallale TV"><b><Icone nom="play" /> 1:44</b></div><div><div class="tag red">Justice <span>Parquet de Dakar</span></div><h3>Cheikh Bara Ndiaye libéré, les poursuites suspendues</h3></div></button>
+<a class="brief" href="https://aps.sn/larm-le-fonds-de-commercialisation-des-produits-horticoles-devrait-passer-de-1-a-2-milliards-de-francs-cfa-ministre/"><img alt="Sacs d’oignons sur un marché, photo d’illustration SeneSource" loading="lazy" decoding="async" src="/illustrations/049-oignon-hausse-prix-sac.webp"><div><div class="tag green">Agriculture <span>17 h 38 · APS</span></div><h3>Le ministre du Commerce demande de doubler le fonds de soutien aux producteurs de fruits et légumes</h3></div></a>
 
-  <EnTete meta={dateHeader} />
-
-  {/* Amélioration progressive : réactualise la date de l'en-tête au jour réel
-     du visiteur. Sans JS, la date du build (rendue ci-dessus) reste affichée. */}
-  <script is:inline>
-    (function () {
-      var el = document.getElementById('entete-date');
-      if (!el) return;
-      try {
-        el.textContent = new Intl.DateTimeFormat('fr-FR', {
-          weekday: 'short',
-          day: 'numeric',
-          month: 'long',
-        }).format(new Date());
-      } catch (e) {}
-    })();
-  </script>
-
-  <main class="accueil">
-    <section class="une" aria-labelledby="titre-une">
-      <p class="section-label">À la une</p>
-
-      {une.illustration && (
-        <figure class="une-figure">
-          <a class="une-media" href={urlUne} aria-label={`Lire l’analyse : ${une.titre}`}>
-            <span class="une-categorie">{une.categorie}</span>
-            <ImageDossier
-              src={une.illustration.src}
-              alt={une.illustration.alt}
-              largeur={une.illustration.largeur}
-              hauteur={une.illustration.hauteur}
-              marqueSeneSource={une.illustration.marqueSeneSource}
-              focal={une.illustration.focal ?? { x: .5, y: .5 }}
-              ratio="2 / 1"
-              ratioMobile="3 / 2"
-            />
-          </a>
-          {(une.illustration.legende || une.illustration.credit) && (
-            <figcaption>
-              {une.illustration.legende ?? une.illustration.alt}
-              {une.illustration.credit ? ` — ${une.illustration.credit}` : ''}
-            </figcaption>
-          )}
-        </figure>
-      )}
-
-      <div class="une-corps">
-        <h1 id="titre-une"><a href={urlUne}>{une.titreCourt ?? une.titre}</a></h1>
-        {uneResume && <p class="une-resume">{uneResume}</p>}
-        <div class="une-bas">
-          <span>{[une.rubrique, uneDate, `${jUne.total} sources et pièces`].filter(Boolean).join(' · ')}</span>
-          <a class="cta" href={urlUne}>Lire l’analyse →</a>
-        </div>
-      </div>
-    </section>
-
-    {autres.length > 0 && (
-      <section class="suite" aria-labelledby="titre-suite">
-        <div class="section-entete">
-          <h2 id="titre-suite">À comprendre aujourd’hui</h2>
-          <span>Les faits, puis ce qu’ils changent</span>
-        </div>
-        <div class="grille">
-          {autres.map((d) => {
-            const jd = collecte(d);
-            return (
-              <CarteDossier
-                rubrique={d.rubrique}
-                categorie={d.categorie}
-                titre={d.titre}
-                href={d.pageComplete ? `/article/${d.slug}/` : undefined}
-                verdict={null}
-                statutLibelle={d.pageComplete ? 'Lire l’analyse' : 'En cours de vérification'}
-                meta={`${jd.total} sources et pièces`}
-                illustration={d.illustration}
-              />
-            );
-          })}
-        </div>
-      </section>
-    )}
-  </main>
-
-  <footer class="accueil-pied">
-    <div class="pied-texte">
-      <strong>Une information plus récente ou une source plus solide ?</strong>
-      <p>SeneSource corrige et met à jour ses articles lorsque de nouveaux éléments documentés l’exigent.</p>
-      <a href="/methode">Voir notre méthode →</a>
-    </div>
-    <div class="pied-identite">
-      <MarqueSeneSource format="pied" />
-      <nav class="pied-liens" aria-label="Informations">
-        <a class="pied-contact" href="/qui-sommes-nous">Qui sommes-nous</a>
-        <a class="pied-contact" href="/mentions-legales">Mentions légales</a>
-        <a class="pied-contact" href="mailto:contact@senesource.com">contact@senesource.com</a>
-      </nav>
-    </div>
-  </footer>
+<a class="brief" href="https://aps.sn/ligue-1-le-derby-de-rufisque-ajel-tfc-se-solde-par-un-nul-1-1/"><div class="score" aria-hidden="true"><b>1 <i>–</i> 1</b><span>AJEL &nbsp; TFC</span></div><div><div class="tag red">Sport <span>08 h 45 · APS</span></div><h3>Match nul entre AJEL et Teungueth FC dans le derby de Rufisque</h3></div></a>
+</div>
+<button class="tell" data-open="suggest"><span class="bubble"><Icone nom="ask" /></span><span><b>Une info à vérifier&nbsp;?</b><small>Proposez un sujet à la rédaction.</small></span><Icone nom="arrow" /></button>
+</aside>
+</div>
+<section id="regions" class="region">
+<div class="regionImg"><img loading="lazy" decoding="async" src="/une/electricite.webp" alt="Une équipe pose une ligne électrique en zone rurale au Sénégal"><a class="credit" href="/article/002-electrification-rurale-senegal-6471-localites-2029/">SeneSource</a></div>
+<div class="figureText">
+<div class="over"><Icone nom="pin" /> Dans nos régions</div>
+<div aria-live="polite" aria-atomic="true"><h2><span id="big">6&#8239;471</span><span id="bigCaption">localités à électrifier au Sénégal</span></h2><p id="explain">Le plan national en recense 1&#8239;586 dans la seule région de Louga.</p></div>
+</div>
+<div class="area">
+<label for="locality">Et dans votre région&nbsp;?</label>
+<div class="chooser"><Icone nom="pin" /><select id="locality" aria-label="Afficher les chiffres d’une région"><option value="all">Tout le Sénégal</option></select><Icone nom="down" /></div>
+<div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="stats"><span><i></i>Électrifiées<b id="elect">12&#8239;683</b></span><span><i></i>Projet en cours<b id="work">6&#8239;571</b></span><span><i></i>À électrifier<b id="todo">6&#8239;471</b></span></div>
+<button class="sourceBtn" data-open="numbers"><Icone nom="table" /> Plan national 2029 · Tableau 7 <Icone nom="next" /></button>
+</div>
+</section>
+<section id="verif" class="section">
+<div class="title"><h2>On a vérifié</h2><a class="see" href="/methode/">Notre méthode <Icone nom="go" /></a></div>
+<div class="cards">
+<article><button class="piece" data-open="bank"><div class="thumb bank"><img loading="lazy" decoding="async" src="/une/communique-ecobank.webp" alt="Communiqué d’Ecobank Sénégal, publié par Dakarposte"><span class="flag denial">Démenti d’Ecobank</span></div><div><div class="tag red">Relevé faux <span>27 mai · Africa Check</span></div><h3>Pourquoi Africa Check a jugé faux le relevé attribué à Cheikh Diba</h3><p>Le code de la monnaie était un indice. La banque a aussi démenti avoir émis le document.</p><b class="see">Voir la vérification <Icone nom="arrow" /></b></div></button></article>
+<article><a class="piece" href="/article/061-pjf-100-milliards-recouvres/"><div class="thumb"><img loading="lazy" decoding="async" src="/une/pjf.webp" alt="Devanture du Pool judiciaire financier, photo fournie à SeneSource"><span class="flag pending">Non établi</span></div><div><div class="tag orange">Argent public <span>12 sept. · SeneSource</span></div><h3>Les 100 milliards annoncés ont-ils été reversés à l’État&nbsp;?</h3><p>Le bilan du procureur fait état de saisies et de cautions. Il ne prouve pas le versement définitif de cette somme à l’État.</p><b class="see">Lire le dossier <Icone nom="go" /></b></div></a></article>
+<article><a class="piece" href="/article/071-beach-soccer-titre-mondial/"><div class="thumb"><img loading="lazy" decoding="async" src="/une/affiche-caf.webp" alt="Affiche de la finale de beach soccer, CAF"><span class="flag true"><Icone nom="check" /> Confirmé</span></div><div><div class="tag green">Beach soccer <span>11 déc. · SeneSource</span></div><h3>Le Sénégal était déjà qualifié pour le Mondial avant la finale</h3><p>La qualification s’est jouée en demi-finale face à l’Angola. La finale contre le Maroc décidait du titre africain.</p><b class="see">Comprendre la qualification <Icone nom="go" /></b></div></a></article>
+</div>
+</section>
+<section id="pratique" class="section">
+<div class="title"><h2>Dans votre quotidien</h2></div>
+<div class="cards practical">
+<a class="piece" href="/article/054-woyofal-10000-kwh/"><div class="thumb"><img loading="lazy" decoding="async" src="/une/woyofal.webp" alt="Compteur Woyofal, illustration SeneSource"></div><div><div class="tag blue">Woyofal <span>4 sept.</span></div><h3>Pourquoi une recharge de 10&thinsp;000&nbsp;F ne donne-t-elle pas toujours les mêmes kWh&nbsp;?</h3></div></a>
+<a class="piece" href="/article/056-bailleur-fixer-prix-loyer-senegal/"><div class="thumb"><img loading="lazy" decoding="async" src="/une/loyer.webp" alt="Logement à louer, illustration SeneSource"></div><div><div class="tag red">Logement <span>8 sept.</span></div><h3>Votre bailleur peut-il fixer seul le montant du loyer&nbsp;?</h3></div></a>
+<a class="piece" href="/article/067-inondations-dakar-aides-sinistres-octobre-2026/"><div class="thumb"><img loading="lazy" decoding="async" src="/une/inondations.webp" alt="Rue inondée, cliché transmis à SeneSource"></div><div><div class="tag green">Inondations <span>Octobre</span></div><h3>À Dakar, quelles aides ont été annoncées pour les familles sinistrées&nbsp;?</h3></div></a>
+</div></section>
+<section class="tvband" id="tv">
+<div class="tv-label"><Icone nom="play" /> SeneSource TV</div>
+<div><h2>Trouvez-vous juste la libération de Cheikh Bara Ndiaye&nbsp;?</h2><p>La plainte, les documents et les décisions de justice en trois chapitres.</p></div>
+<div class="chapters"><button data-time="0"><time>00:00</time> La plainte de Sen TV <Icone nom="play" /></button><button data-time="34.36"><time>00:34</time> Le faux relevé bancaire <Icone nom="play" /></button><button data-time="59.48"><time>00:59</time> Le procès d’Abdou Nguer <Icone nom="play" /></button></div>
+</section>
+<section id="archives" class="section">
+  <div class="title"><h2>Les dossiers</h2><button class="see" data-open="find"><Icone nom="search" /> Rechercher</button></div>
+  <div class="choix" aria-label="Filtrer par rubrique">
+    <button aria-pressed="true" data-filter="">Tout</button>
+    {RUBRIQUES.map(r=><button data-filter={r.nom} aria-pressed="false">{r.nom}</button>)}
+  </div>
+  <div class="anciens">
+    {dossiers.map(d=><a href={'/article/'+d.slug+'/'} data-id={d.slug} data-revision={[d.version,dateDossier(d)].join('/')} data-section={d.categorie} data-sujet={d.rubrique} class="ancien">
+       <span class="cat">{d.categorie} <time>{court(dateDossier(d))}</time></span><strong>{d.titre}</strong>
+       <small>{d.pieces.length?d.pieces.length+' source'+(d.pieces.length===1?'':'s'):'Lire le dossier'} <Icone nom="arrow" /></small>
+    </a>)}
+  </div>
+  <button class="plus" id="plus" hidden>Voir plus de dossiers</button>
+</section>
+</main>
+<footer class="wrap">
+<div class="footrow"><b>SeneSource · Édition du {jourEdition}</b><button data-open="suggest">Signaler une erreur</button><a href="/methode/">Notre méthode</a><button data-open="credits">Sources et images</button><a href="#debut">Haut de page ↑</a></div>
+<div class="footrow"><a href="/qui-sommes-nous/">Qui sommes-nous ?</a><a href="/mentions-legales/">Mentions légales</a><a href="/contribuer/">Contribuer</a><a href="/feed.xml">Flux RSS</a><a href="mailto:contact@senesource.com">contact@senesource.com</a></div>
+<p>Les heures du fil correspondent aux publications citées, à l’heure de Dakar.</p>
+</footer>
+<dialog id="favoris" aria-label="Mes dossiers">
+  <header>Mes dossiers</header>
+  <div class="pad"><p id="infoSuivi">Suivez un article pour le retrouver ici. Une pastille signalera ses mises à jour lors de votre prochaine visite sur cet appareil.</p>
+    <div id="selection" class="list"></div><a href="#archives">Parcourir les dossiers <Icone nom="arrow" /></a>
+  </div>
+</dialog>
+<dialog id="menu" aria-label="Menu"><header>Parcourir SeneSource</header><div class="pad navlist">
+<a href="#une">À la une</a><button data-open="allnews">Le fil du 14 décembre</button><a href="#regions">Dans nos régions</a><a href="#verif">On a vérifié</a><a href="#pratique">Vie pratique</a><a href="#tv">SeneSource TV</a><a href="#archives">Tous les dossiers <Icone nom="arrow" /></a><button data-open="favoris">Mes dossiers</button>
+{RUBRIQUES.map(r=><a href={'/rubrique/'+r.slug+'/'}>{r.nom} <Icone nom="next" /></a>)}
+<a href="/documents/">Documents <Icone nom="next" /></a><a href="/methode/">Notre méthode <Icone nom="next" /></a><button data-open="suggest">Une info à vérifier&nbsp;?</button>
+<button id="bigger" aria-pressed="false">Agrandir les textes</button></div></dialog>
+<dialog id="allnews" aria-label="Fil du 14 décembre 2026"><header>Le fil du 14 décembre 2026</header>
+<div class="pad"><p>Les horaires sont ceux des sources citées. Ouvrez un titre pour lire les faits et retrouver la publication d’origine.</p><div class="list" id="headlines">
+<a href="https://aps.sn/grande-muraille-verte-le-senegal-sest-acquitte-de-sa-contribution-statutaire-de-250-millions-de-francs-cfa-ministre/"><time>18:26</time><span>Le ministre de l’Environnement annonce le paiement de la cotisation du Sénégal à la Grande Muraille verte <small>APS</small></span></a>
+<a href="https://senego.com/liberation-de-cheikh-bara-ndiaye-le-procureur-ibrahima-ndoye-evoque-une-suspension-des-poursuites_2034908.html"><time>17:58</time><span>Cheikh Bara Ndiaye libéré, les poursuites suspendues en l’état <small>Senego</small></span></a>
+<a href="https://aps.sn/larm-le-fonds-de-commercialisation-des-produits-horticoles-devrait-passer-de-1-a-2-milliards-de-francs-cfa-ministre/"><time>17:38</time><span>Le ministre demande de doubler le fonds horticole <small>APS</small></span></a>
+<a href="/article/072-hajj-2027-senegal-solde-pelerinage/"><time>16:52</time><span>Le forfait du Hajj 2027 fixé à 4&#8239;450&#8239;000 F CFA <small>APS · Dossier SeneSource</small></span></a>
+<a href="https://aps.sn/matam-un-projet-mise-sur-la-gouvernance-locale-et-la-valorisation-des-dechets-pour-ameliorer-le-cadre-de-vie-a-danthiady/"><time>12:49</time><span>À Danthiady, dans la région de Matam, un projet pour mieux gérer les déchets ménagers <small>APS</small></span></a>
+<a href="https://aps.sn/kaffrine-un-reseau-ambitionne-de-former-500-jeunes-aux-metiers-de-la-transformation-agroalimentaire/"><time>09:54</time><span>À Kaffrine, un réseau agricole veut former des jeunes à la transformation des aliments <small>APS</small></span></a>
+<a href="https://aps.sn/ligue-1-le-derby-de-rufisque-ajel-tfc-se-solde-par-un-nul-1-1/"><time>08:45</time><span>Match nul entre AJEL et Teungueth FC à Rufisque <small>APS</small></span></a>
+</div></div></dialog>
+<dialog id="short" aria-label="Résumé et sources"><header>Le fil du 14 décembre 2026</header><div class="pad">
+<div class="tag blue" id="shortTime"></div><h2 id="shortTitle"></h2>
+<p id="shortText"></p><div class="result"><b id="shortLabel"></b><p id="shortNote"></p></div>
+<div class="refs"><a id="shortSource" href="https://aps.sn/kaffrine-un-reseau-ambitionne-de-former-500-jeunes-aux-metiers-de-la-transformation-agroalimentaire/">Lire la dépêche de l’APS <Icone nom="go" /></a></div>
+<button class="flat" data-open="allnews">Tous les titres du jour <Icone nom="arrow" /></button></div></dialog>
+<dialog id="find" aria-label="Recherche"><header>Rechercher sur SeneSource</header><div class="pad"><input type="search" id="q" spellcheck="false" placeholder="Loyer, Hajj, électricité, région…" aria-label="Nom, sujet ou région"><p id="count" aria-live="polite"></p><div id="matches" class="list"></div></div></dialog>
+<dialog id="suggest" aria-label="Proposer une vérification"><header>Une info à vérifier&nbsp;?</header><div class="pad">
+<h2>Qu’avez-vous vu ou entendu&nbsp;?</h2><p>Signalez un message, une déclaration, un problème dans votre quartier ou un point à corriger dans un article. Évitez les données personnelles.</p>
+<form id="tip"><label for="info">Votre question</label><textarea rows="4" id="info" maxlength="900" required placeholder="Que souhaitez-vous faire vérifier ?"></textarea><label for="url">Lien vers la publication, si disponible</label><input type="url" id="url" placeholder="https://" maxlength="480"><button class="solid" type="submit">Préparer mon e-mail <Icone nom="arrow" /></button></form>
+<p>La rédaction est joignable à <a href="mailto:contact@senesource.com">contact@senesource.com</a>. Vous choisissez d’envoyer ou non le message depuis votre messagerie.</p>
+</div></dialog>
+<dialog id="compare" aria-label="Comparer les sources"><header>Justice · 14 décembre 2026</header><div class="pad">
+<h2>Cheikh Bara Ndiaye est libre. Que dit le parquet ?</h2>
+<div class="fact"><div class="tag red">16 h 54 · SeneNews</div><h3>Ce qu’a dit l’avocat</h3><p>SeneNews rapporte que, selon Me Ciré Clédor Ly, l’affaire aurait été classée sans suite.</p><a href="https://www.senenews.com/actualites/le-depute-cheikh-bara-ndiaye-est-libre-laffaire-classee-sans-suite_609561.html">Lire SeneNews <Icone nom="go" /></a></div>
+<div class="fact"><div class="tag green">17 h 58 · Senego</div><h3>Ce qu’a signé le procureur</h3><p>Dans son communiqué du 14 décembre, le parquet annonce la suspension des poursuites en l’état et ordonne la libération du député après la résolution de l’Assemblée nationale.</p><a href="https://senego.com/liberation-de-cheikh-bara-ndiaye-le-procureur-ibrahima-ndoye-evoque-une-suspension-des-poursuites_2034908.html">Lire Senego <Icone nom="go" /></a></div>
+<div class="result"><b>Ce que la pièce établit</b><p>Le député est libre. Le parquet parle d’une suspension des poursuites en l’état. Son communiqué ne mentionne aucun classement sans suite. Il ne se prononce pas sur sa culpabilité.</p></div>
+<button class="solid" data-open="doc"><Icone nom="doc" /> Lire le communiqué</button> <button class="flat" data-time="0"><Icone nom="play" /> Voir la vidéo</button><div class="refs"><a href="https://youtu.be/5yNlVJZQKXA">Réaction de Cheikh Bara Ndiaye · Jallale TV <Icone nom="go" /></a></div>
+</div></dialog>
+{hajj && <dialog id="pelerinage" aria-label="Communiqué sur le Hajj 2027">
+<header>Hajj 2027 · Le communiqué signé</header>
+<div class="paper"><a href={une.pieces[0]?.url}>Original publié par Seneweb <Icone nom="go" /></a><button data-zoom aria-pressed="false">Agrandir</button></div>
+<div class="docView"><img src="/une/hajj-2027-communique.jpeg" loading="lazy" alt="Le 14 décembre 2026, le délégué général fixe le forfait à 4 450 000 F CFA. Après un acompte de 4 300 000 F CFA, le solde est de 150 000 F CFA par personne. Le communiqué ne donne pas de date limite de paiement." /></div>
+</dialog>}
+<dialog id="doc" aria-label="Communiqué du parquet de Dakar"><header>Le communiqué du procureur</header><div class="paper"><a href="https://www.rts.sn/actualite/detail/a-la-une/affaire-bara-ndiaye-le-parquet-suspend-les-poursuites-a-la-suite-de-la-resolution-de-lassemblee-nationale">Document publié par la RTS <Icone nom="go" /></a> <button data-zoom aria-pressed="false">Agrandir</button></div><div class="docView"><img loading="lazy" decoding="async" src="/une/communique-parquet-decembre.jpeg" alt="Communiqué de presse du 14 décembre 2026. Le procureur suspend en l’état les poursuites et ordonne la libération de Bara Ndiaye."></div></dialog>
+<dialog id="bank" aria-label="Vérification du relevé"><header>Vérification · 27 mai 2026</header><div class="pad">
+<h2>Pourquoi le relevé est faux</h2><p>Le document attribué à Cheikh Diba porte le code XAF du franc CFA d’Afrique centrale. Le Sénégal utilise le XOF, celui d’Afrique de l’Ouest. Ecobank Sénégal a également démenti avoir émis ce relevé.</p><p><a href="https://www.africacheck.org/fr/fact-checks/meta-programme-fact-checks/senegal-releve-compte-ministre-finances-cheikh-diba">Lire la vérification d’Africa Check <Icone nom="go" /></a></p>
+<div class="result"><b>Ce qui reste non établi</b><p>Cette vérification ne permet ni d’affirmer que Cheikh Bara Ndiaye s’est servi de ce document, ni de connaître le solde réel d’un compte.</p></div>
+<button class="solid" data-time="34.36"><Icone nom="play" /> Voir l’explication en vidéo</button><p><a href="https://www.dakarposte.com/Ecobank-Senegal-dement-l-authenticite-d-un-releve-bancaire-circulant-sur-les-reseaux-sociaux_a85641.html">Communiqué d’Ecobank via Dakarposte <Icone nom="go" /></a></p><img loading="lazy" decoding="async" src="/une/communique-ecobank.webp" alt="Démenti de la banque sur le faux relevé.">
+</div></dialog>
+<dialog id="numbers" aria-label="Électrification par région"><header>Électricité · Le tableau des régions</header><div class="pad"><h2>Où en est l’électrification&nbsp;?</h2><p>Le tableau 7 du plan national à l’horizon 2029 distingue les localités électrifiées, celles déjà couvertes par un projet et celles qui restent à prendre en charge. Il s’agit des chiffres du plan, qui peuvent évoluer à mesure que les chantiers avancent.</p>
+<table><caption>Nombre de localités par statut</caption><thead><tr><th>Région</th><th>Électri<wbr>fiées</th><th>Projet en cours</th><th>À électri<wbr>fier</th></tr></thead><tbody>{regions.map(([nom,...valeurs])=><tr><th scope="row">{nom}</th>{valeurs.map(x=><td>{Number(x).toLocaleString('fr-FR')}</td>)}</tr>)}</tbody><tfoot><tr><th>Sénégal</th><td>12&#8239;683</td><td>6&#8239;571</td><td>6&#8239;471</td></tr></tfoot></table>
+<p>Ces données portent sur les localités. Elles n’indiquent pas combien de ménages sont raccordés dans chacune d’elles.</p><div class="refs"><a href="https://www.acces-universel-electricite.gouv.sn/l-electrification-rurale.html">Tableau 7 · Stratégie nationale d’accès universel à l’électricité <Icone nom="go" /></a><a href="https://aps.sn/un-gap-de-6-471-localites-non-electrifiees-a-combler-dici-a-2029-officiel/">Le chiffre national dans l’APS du 13 octobre <Icone nom="go" /></a><a href="/article/002-electrification-rurale-senegal-6471-localites-2029/">Le dossier de SeneSource <Icone nom="go" /></a></div>
+</div></dialog>
+<dialog id="credits" aria-label="Sources et illustrations"><header>Les sources de cette édition</header><div class="pad">
+<p>Les liens des articles et les horaires du fil renvoient aux publications consultées.</p>
+<div class="refs"><button data-open="compare">Justice · SeneNews, Senego et RTS</button><a href="https://youtu.be/5yNlVJZQKXA">Image de Cheikh Bara Ndiaye · Jallale TV <Icone nom="go" /></a><a href="https://unsplash.com/photos/pilgrims-surround-the-kaaba-at-the-grand-mosque-in-mecca-WuIroq-Q1hY">Photographie d’illustration de La Mecque · Jubair Hossain / Unsplash <Icone nom="go" /></a><a href="https://unsplash.com/license">Licence de la photo du Hajj <Icone nom="go" /></a><a href="https://image.seneweb.com/content/news/2026-51-14/6b1ffc4026f30_XTEPpyOWvv.jpeg">Communiqué sur le forfait du Hajj · Fac-similé publié par Seneweb <Icone nom="go" /></a><a href="https://aps.sn/hajj-2027-le-package-fixe-a-4-millions-450-mille-francs-cfa/">Prix annoncé par la Délégation générale au pèlerinage · APS <Icone nom="go" /></a><a href="/article/049-oignon-hausse-prix-sac/">Photographie d’illustration des oignons · SeneSource <Icone nom="go" /></a><a href="/article/002-electrification-rurale-senegal-6471-localites-2029/">Ligne électrique en zone rurale · SeneSource <Icone nom="go" /></a><button data-open="numbers">Données par région · Stratégie nationale, tableau 7</button><button data-open="bank">Relevé bancaire · Africa Check, Ecobank, Dakarposte</button><a href="https://www.cafonline.com/fr/coupe-dafrique-des-nations-de-beach-soccer/news/can-de-beach-soccer-le-senegal-et-le-maroc-se-retrouvent-en-finale/">Affiche de la finale et qualification du Sénégal · CAF <Icone nom="go" /></a><a href="https://lesoleil.sn/actualites/societe-fait-divers/offense-au-chef-de-letat-abdou-nguer-condamne-a-3-mois-ferme/">Procès d’Abdou Nguer · Le Soleil <Icone nom="go" /></a><a href="https://www.enqueteplus.com/content/accusations-sur-le-financement-des-salaires-sen-tv-porte-plainte-contre-cheikh-bara-ndiaye">Plainte de Sen TV · EnQuête <Icone nom="go" /></a></div><p>Photos du Pool judiciaire financier et des inondations fournies à SeneSource. Illustrations du loyer et du compteur Woyofal issues de SeneSource. Les articles d’origine sont accessibles depuis les vignettes.</p></div></dialog>
+<dialog id="movie" aria-label="Vidéo de SeneSource"><header>SeneSource TV · Voix de synthèse</header><video preload="none" playsinline controls src="/une/debat-decembre.mp4"><track kind="captions" src="/une/debat-fr.vtt" srclang="fr" label="Français"></video></dialog>
+<script>
+  import '../components/une/accueil.js';
+</script>
 </Base>
-
-<style>
-  .accueil {
-    width: min(100%, 1200px);
-    margin-inline: auto;
-    padding: 18px 20px 56px;
-  }
-  .section-label {
-    display: inline-block;
-    margin: 0 0 12px;
-    padding-bottom: 6px;
-    border-bottom: 3px solid var(--ss-ochre);
-    font: 700 10px/1 var(--ss-font-mono);
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    color: var(--ss-ink);
-  }
-  .une {
-    padding-bottom: 34px;
-    border-bottom: 1px solid var(--ss-ink);
-  }
-  .une-figure { margin: 0; }
-  .une-media { position: relative; display: block; }
-  .une-categorie {
-    position: absolute;
-    z-index: 2;
-    top: 12px;
-    left: 12px;
-    padding: 8px 10px 7px;
-    background: var(--ss-ink);
-    color: var(--ss-paper);
-    font: 700 9px/1 var(--ss-font-mono);
-    letter-spacing: .1em;
-    text-transform: uppercase;
-  }
-  figcaption {
-    margin-top: 7px;
-    font: 400 10px/1.45 var(--ss-font-sans);
-    color: var(--ss-mid);
-  }
-  .une-corps { padding-top: 18px; }
-  h1 {
-    max-width: 920px;
-    margin: 0;
-    font: 400 clamp(32px, 7vw, 62px)/1.02 var(--ss-font-serif);
-    letter-spacing: -.035em;
-    text-wrap: balance;
-  }
-  h1 a { color: var(--ss-ink); }
-  .une-resume {
-    max-width: 760px;
-    margin: 16px 0 0;
-    font: 400 17px/1.5 var(--ss-font-sans);
-    color: var(--ss-mid);
-  }
-  .une-bas {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
-    margin-top: 20px;
-  }
-  .une-bas > span {
-    font: 500 9.5px/1.4 var(--ss-font-mono);
-    letter-spacing: .04em;
-    text-transform: uppercase;
-    color: var(--ss-mid);
-  }
-  .cta {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 16px;
-    background: var(--ss-ink);
-    color: var(--ss-paper);
-    font: 700 10px/1 var(--ss-font-mono);
-    letter-spacing: .08em;
-    text-transform: uppercase;
-  }
-  .cta:hover { opacity: .86; }
-  .suite { padding-top: 36px; }
-  .section-entete {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 18px;
-    margin-bottom: 18px;
-  }
-  .section-entete h2 {
-    margin: 0;
-    font: 400 28px/1 var(--ss-font-serif);
-  }
-  .section-entete span {
-    display: none;
-    font: 500 9px/1 var(--ss-font-mono);
-    letter-spacing: .07em;
-    text-transform: uppercase;
-    color: var(--ss-mid);
-  }
-  .grille {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 26px;
-  }
-  .accueil-pied {
-    width: min(100% - 40px, 1200px);
-    margin: 0 auto;
-    padding: 28px 0 34px;
-    border-top: 1px solid var(--ss-ink);
-  }
-  .pied-texte { max-width: 680px; margin-bottom: 28px; }
-  .pied-texte strong { font: 500 21px/1.15 var(--ss-font-serif); }
-  .pied-texte p { margin: 8px 0; color: var(--ss-mid); font: 400 14px/1.55 var(--ss-font-sans); }
-  .pied-texte a { font: 600 10px/1 var(--ss-font-mono); text-transform: uppercase; letter-spacing: .06em; }
-  .pied-identite { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 20px; }
-  .pied-liens { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
-  .pied-contact { font: 500 10px/1.4 var(--ss-font-mono); letter-spacing: .06em; color: var(--ss-ink-60); }
-  .pied-contact:hover { color: var(--ss-ochre); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-  @media (min-width: 720px) {
-    .une-bas { flex-direction: row; justify-content: space-between; align-items: center; }
-    .section-entete span { display: block; }
-    .grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (min-width: 1024px) {
-    .accueil { padding: 28px 48px 72px; }
-    .grille { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .accueil-pied { width: min(calc(100% - 96px), 1200px); }
-  }
-</style>
