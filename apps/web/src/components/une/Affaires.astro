@@ -1,0 +1,51 @@
+---
+import type { Dossier } from '../../lib/contenu';
+import OutilsLecture from './OutilsLecture.astro';
+interface Props { dossiers:Dossier[]; accueil?:boolean }
+const {dossiers,accueil=false}=Astro.props;
+const suivis=dossiers.filter(d=>d.suivi && d.statut==='publie');
+const liste=accueil?suivis.slice(0,2):suivis;
+const date=(iso:string)=>new Date(iso).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Dakar'});
+---
+<div class:list={['affaires',{extraits:accueil}]}>
+{liste.map(d=>{
+ const s=d.suivi!, url='/article/'+d.slug+'/';
+ return <article class="fiche">
+   <a href={url} class="entree">
+     <img src={s.portrait} alt="" loading="lazy" width="136" height="136"/>
+     <div>
+      <span class="sujet">{s.sujet} <time datetime={s.date}>{date(s.date)}</time></span>
+      {accueil?<h3>{d.titreCourt??d.titre}</h3>:<h2>{d.titre}</h2>}
+     </div>
+   </a>
+   {accueil?<p>{s.suite}</p>:<dl>
+      <dt>Au départ</dt><dd>{s.depart}</dd>
+      <dt>Ce qui a changé</dt><dd>{s.suite}</dd>
+      <dt>Ce qu’on attend</dt><dd>{s.attente}</dd>
+   </dl>}
+   <div class="lire"><a href={url}>Lire le dossier</a><a href={url+'#sources'}>Voir les sources</a></div>
+   {!accueil && <OutilsLecture dossier={d} accueil/>}
+ </article>
+})}
+</div>
+<style>
+.affaires{display:grid;gap:24px;grid-template-columns:repeat(2,minmax(0,1fr));font:400 1rem/1.46 var(--ss-font-sans);color:#10254a}
+.fiche{display:flex;flex-direction:column;align-items:stretch;background:#fffbf3;border-bottom:1px solid #cebf9e;padding-bottom:16px}
+.entree{display:grid;grid-template-columns:105px 1fr;gap:17px;align-items:center;text-decoration:none;color:inherit}
+.entree img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:6px}
+.sujet{display:flex;align-items:baseline;gap:3px 10px;flex-wrap:wrap;font-size:.86rem;font-weight:700;color:#785005}
+time{font-weight:400;color:#495671;font-size:.84rem}
+h2,h3{font:700 clamp(1.4rem,1.75vw,1.65rem)/1.13 var(--ss-font-serif);letter-spacing:-.025em;text-wrap:pretty;margin:8px 0 0}
+.entree:hover h2,.entree:hover h3{text-decoration:underline;text-decoration-color:#c58606;text-underline-offset:4px}
+p,dd{margin:12px 0;color:#263852}
+dl{border-left:2px solid #e6c984;padding-left:19px;margin:24px 0 18px 5px}
+dt{position:relative;font-weight:700}
+dt:before{content:"";position:absolute;left:-25px;top:7px;width:10px;height:10px;border-radius:50%;background:#f2b827;box-shadow:0 0 0 3px #fffbf3}
+dd{margin:3px 0 16px}dd:last-child{margin-bottom:0}
+.lire{display:flex;align-items:center;gap:18px;margin-top:auto;flex-wrap:wrap}
+.lire a{font:600 14px/1.2 var(--ss-font-sans);color:#10254a;text-underline-offset:4px;text-decoration:underline;text-decoration-color:#bc850d;padding-block:10px}
+.lire a:first-child{background:#10254a;color:#fffbf3;padding:12px 16px;border-radius:5px;text-decoration:none}
+.lire a:hover{box-shadow:inset 0 -3px #f2b827}
+@media(max-width:970px){.entree{grid-template-columns:86px 1fr;gap:12px}.affaires{gap:20px}}
+@media(max-width:760px){.affaires{grid-template-columns:1fr}.entree{grid-template-columns:26% 1fr}.sujet{line-height:1.15}.fiche{padding-bottom:15px}h2,h3{font-size:1.32rem}.lire{gap:14px}}
+</style>

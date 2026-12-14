@@ -59,6 +59,7 @@ export function organisationEtSiteLD(site: URL) {
 }
 
 interface ArticleLDEntree {
+  redaction?: boolean;
   site: URL;
   /** URL canonique absolue de l'article. */
   urlCanonique: string;
@@ -84,7 +85,7 @@ export function articleLD(e: ArticleLDEntree) {
     ...(e.image ? { image: [abs(e.image, e.site)] } : {}),
     ...(datePub ? { datePublished: datePub } : {}),
     ...(dateMaj ? { dateModified: dateMaj } : {}),
-    author: { '@type': 'Person', name: AUTEUR, url: abs('/qui-sommes-nous/', e.site) },
+    author: e.redaction ? editeurLD(e.site) : { '@type': 'Person', name: AUTEUR, url: abs('/qui-sommes-nous/', e.site) },
     publisher: editeurLD(e.site),
     mainEntityOfPage: { '@type': 'WebPage', '@id': e.urlCanonique },
     inLanguage: 'fr',

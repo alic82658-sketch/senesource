@@ -37,13 +37,13 @@
   box-sizing: border-box;
 }
 :root {
-  --ink: #081738;
+  --ink: #10254a;
   --light: #56627b;
-  --blue: #153bc1;
-  --gold: #ffda24;
-  --rule: #dce1ee;
-  --red: #c62825;
-  --leaf: #006c51;
+  --blue: #10254a;
+  --gold: #f2b827;
+  --rule: #d5c6a9;
+  --red: #9d2525;
+  --leaf: #10254a;
   --sans: PS, Arial, sans-serif;
   --serif: News, Georgia, serif;
 }
@@ -54,7 +54,7 @@ body {
   margin: 0;
   font: 400 1rem/1.45 var(--sans);
   color: var(--ink);
-  background: white;
+  background: #fffbf3;
 }
 .wrap {
   width: min(1220px, 93%);
@@ -198,7 +198,7 @@ dialog header,
   font-size: 1.21rem;
 }
 .symbol:hover {
-  background: #eff3fe;
+  background: #f9efd9;
 }
 .brand {
   font-family: var(--serif);
@@ -247,7 +247,7 @@ dialog header,
 }
 .propose:hover,
 .tell:hover {
-  background: #ffcb12;
+  background: #f2b827;
 }
 .promise {
   position: relative;
@@ -255,7 +255,7 @@ dialog header,
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #1037c7;
+  background: #10254a;
   color: white;
   min-height: 115px;
   isolation: isolate;
@@ -285,7 +285,7 @@ dialog header,
 }
 .message em {
   display: block;
-  color: #ffe039;
+  color: #f2b827;
   font: italic 700 clamp(37px, 3.55vw, 52px)/1 var(--serif);
   margin-top: 7px;
   letter-spacing: -0.045em;
@@ -294,9 +294,9 @@ dialog header,
   position: sticky;
   z-index: 5;
   top: 0;
-  background: white;
-  border-bottom: 1px solid #c2cce3;
-  box-shadow: 0 2px 5px #08173808;
+  background: #fffbf3;
+  border-bottom: 1px solid #d5c6a9;
+  box-shadow: 0 2px 5px #10254a08;
 }
 .menurow {
   height: 48px;
@@ -327,11 +327,11 @@ dialog header,
   background: var(--blue);
 }
 .menurow .tv {
-  color: var(--red);
+  color: var(--ink);
   font-weight: 900;
 }
 .tv .ico {
-  background: #ec3528;
+  background: #10254a;
   color: #fff;
   padding: 3px;
   border-radius: 5px;
@@ -342,14 +342,14 @@ dialog header,
 .ticker {
   margin: 18px 0 21px;
   height: 42px;
-  background: #edf2ff;
+  background: #f9efd9;
   gap: 15px;
   border-radius: 4px;
   overflow: hidden;
 }
 .flash {
   color: white;
-  background: #d52c25;
+  background: #10254a;
   align-self: stretch;
   padding: 0 20px;
   font-size: 0.84rem;
@@ -363,7 +363,7 @@ dialog header,
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: white;
+  background: #fffbf3;
   box-shadow: 0 0 0 4px #ffffff38;
 }
 .news-title {
@@ -446,7 +446,7 @@ figure,
 }
 .category {
   top: 18px;
-  background: #db3026;
+  background: #10254a;
   color: white;
   padding: 6px 12px;
   letter-spacing: 0.055em;
@@ -483,7 +483,7 @@ figure,
   border-radius: 3px;
 }
 .poster:hover .watch > span {
-  background: white;
+  background: #fffbf3;
 }
 h1 {
   font-weight: 900;
@@ -526,7 +526,7 @@ h1 a:hover {
   font-size: 0.9rem;
 }
 .solid:hover {
-  background: #09247e;
+  background: #10254a;
 }
 .flat {
   padding: 0;
@@ -560,7 +560,7 @@ h1 a:hover {
   content: '';
   width: 7px;
   height: 0.8em;
-  background: #f34328;
+  background: #f2b827;
   display: inline-block;
   margin-right: 10px;
   border-radius: 1px;
@@ -630,10 +630,10 @@ h1 a:hover {
   color: var(--blue);
 }
 .red {
-  color: var(--red);
+  color: var(--ink);
 }
 .orange {
-  color: #994206;
+  color: #795009;
 }
 .score {
   display: flex;
@@ -641,14 +641,7 @@ h1 a:hover {
   align-items: center;
   justify-content: center;
   color: #fff;
-  background: linear-gradient(
-    125deg,
-    #008266 0 19%,
-    #033e39 19% 78%,
-    #006752 78% 85%,
-    #ffcd18 85% 89%,
-    #ed4b2b 89%
-  );
+  background: linear-gradient(125deg, #203b64 0 16%, #10254a 16% 84%, #f2b827 84% 88%, #203b64 88%);
   font-weight: 900;
   line-height: 1;
 }
@@ -702,7 +695,7 @@ h1 a:hover {
   display: grid;
   grid-template-columns: 20fr 42fr 38fr;
   grid-template-areas: 'photo caption select';
-  background: #005947;
+  background: #10254a;
   color: white;
   position: relative;
   border-radius: 10px;
@@ -735,7 +728,7 @@ h1 a:hover {
   font-size: 0.76rem;
   font-weight: 900;
   text-transform: uppercase;
-  color: #9ff8dc;
+  color: #f9d675;
 }
 .over .ico {
   font-size: 1.05rem;
@@ -744,7 +737,7 @@ h1 a:hover {
   display: block;
   font-size: clamp(3.6rem, 5vw, 5rem);
   line-height: 0.97;
-  color: #ffe13d;
+  color: #f2b827;
   letter-spacing: -0.065em;
   margin: 11px 0 6px;
 }
@@ -759,7 +752,7 @@ h1 a:hover {
   line-height: 1.4;
   margin-top: 11px;
   max-width: 36ch;
-  color: #e0fff6;
+  color: #fffbf3;
 }
 .area {
   grid-area: select;
@@ -793,7 +786,7 @@ select {
   color: var(--ink);
   width: 100%;
   height: 46px;
-  background: white;
+  background: #fffbf3;
   border: 0;
   font-weight: 700;
   border-radius: 5px;
@@ -829,15 +822,15 @@ select {
 }
 .bars i:first-child,
 .stats span:first-child i {
-  background: #51efc3;
+  background: #fffbf3;
 }
 .bars i:nth-child(2),
 .stats span:nth-child(2) i {
-  background: #ffd83a;
+  background: #f2b827;
 }
 .bars i:nth-child(3),
 .stats span:nth-child(3) i {
-  background: #ff8a66;
+  background: #839bb9;
 }
 .sourceBtn {
   font-size: 0.82rem;
@@ -858,7 +851,7 @@ select {
   background: var(--blue);
 }
 #pratique h2:before {
-  background: #06a379;
+  background: #f2b827;
 }
 .cards {
   display: grid;
@@ -893,7 +886,7 @@ select {
   top: 11px;
   left: 11px;
   gap: 6px;
-  background: #be201d;
+  background: #10254a;
   color: white;
   border-radius: 4px;
   padding: 6px 11px;
@@ -902,11 +895,11 @@ select {
   font-weight: 900;
 }
 .flag.pending {
-  background: #ffda24;
+  background: #f2b827;
   color: var(--ink);
 }
 .flag.true {
-  background: #007552;
+  background: #10254a;
 }
 .piece h3 {
   font-size: clamp(1.2rem, 1.75vw, 1.55rem);
@@ -929,7 +922,7 @@ select {
   grid-template-rows: auto 1fr;
   gap: 12px 40px;
   align-items: start;
-  background: #102663;
+  background: #10254a;
   color: white;
   padding: 30px 34px;
   border-radius: 8px;
@@ -942,14 +935,14 @@ select {
 }
 .tv-label svg {
   padding: 4px;
-  background: #ed3228;
+  background: #10254a;
   width: 30px;
   height: 21px;
   border-radius: 4px;
 }
 .tvband h2 {
   font-size: clamp(1.42rem, 2.24vw, 2rem);
-  color: #ffe039;
+  color: #f2b827;
 }
 .tvband p {
   margin-top: 9px;
@@ -1007,7 +1000,7 @@ dialog {
   border: 0;
   padding: 0;
   border-radius: 12px;
-  background: white;
+  background: #fffbf3;
   color: var(--ink);
   overscroll-behavior: contain;
 }
@@ -1018,7 +1011,7 @@ dialog header,
 .paper {
   position: sticky;
   top: 0;
-  background: #1235b7;
+  background: #10254a;
   color: white;
   padding: 8px 12px 8px 22px;
   gap: 8px;
@@ -1029,7 +1022,7 @@ dialog header,
   z-index: 1;
 }
 dialog header .symbol:hover {
-  background: #1f4ada;
+  background: #22426b;
 }
 .pad {
   padding: 23px;
@@ -1074,8 +1067,8 @@ dialog header .symbol:hover {
 }
 .result {
   margin: 4px 0 18px;
-  border-left: 4px solid #00a977;
-  background: #e6fbf4;
+  border-left: 4px solid #f2b827;
+  background: #f9efd9;
   padding: 13px 16px;
 }
 .result p {
@@ -1086,7 +1079,7 @@ dialog header .symbol:hover {
   width: min(780px, 95vw);
 }
 .paper {
-  background: #eff3ff;
+  background: #f9efd9;
   color: var(--blue);
   font-size: 0.86rem;
   top: 0;
@@ -1153,7 +1146,7 @@ thead th {
   font-weight: 700;
 }
 .list time {
-  color: var(--red);
+  color: var(--ink);
   font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
   flex: none;
@@ -1183,7 +1176,7 @@ textarea {
   font-size: 1rem;
   border: 1px solid #8593ac;
   border-radius: 6px;
-  background: white;
+  background: #fffbf3;
 }
 form label {
   display: block;
@@ -1620,7 +1613,7 @@ video {
   .large .area {
     border: 0;
     padding: 18px 17px 17px;
-    background: #04493e;
+    background: #10254a;
   }
   .figureText p {
     font-size: 0.87rem;
@@ -2083,7 +2076,7 @@ h1 span {
   display: none;
 }
 .flag.denial {
-  background: #0c388d;
+  background: #10254a;
 }
 .brief img {
   object-position: center;
@@ -2123,7 +2116,7 @@ h1 span {
 #numbers thead th {
   position: sticky;
   top: 58px;
-  background: white;
+  background: #fffbf3;
   box-shadow: 0 1px 0 var(--rule);
 }
 @media (max-width: 920px) {
@@ -2310,7 +2303,7 @@ h1 span {
     font-size: clamp(0.76rem, 3.3vw, 0.9rem);
   }
   .category {
-    background: #006e50;
+    background: #10254a;
   }
   .brief .tag {
     line-height: 1.15;
@@ -2343,14 +2336,14 @@ h1 span {
   min-width: 18px;
   height: 18px;
   color: white;
-  background: #153bc1;
+  background: #10254a;
   font-size: 11px;
   font-weight: 900;
   border-radius: 20px;
   padding: 0 3px;
 }
 #maj.change {
-  background: #c32d17;
+  background: #795009;
 }
 #selection {
   margin-bottom: 16px;
@@ -2369,7 +2362,7 @@ h1 span {
   font-weight: 700;
 }
 #selection .nouveau {
-  color: #067051;
+  color: #795009;
 }
 .petiteDate {
   margin-left: 0.26em;
@@ -2384,7 +2377,7 @@ h1 span {
   font-size: 14px;
   font-weight: 700;
   padding: 9px 15px;
-  border: 1px solid #c0cce4;
+  border: 1px solid #d5c6a9;
   border-radius: 22px;
 }
 .choix button[aria-pressed='true'] {
@@ -2412,7 +2405,7 @@ h1 span {
 }
 .ancien .cat {
   font-weight: 900;
-  color: #06644e;
+  color: #10254a;
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -2437,7 +2430,7 @@ h1 span {
   margin-top: auto;
   font-weight: 700;
   font-size: 13px;
-  color: #163ab3;
+  color: #10254a;
   letter-spacing: 0;
 }
 .plus {
@@ -2445,12 +2438,12 @@ h1 span {
   padding: 12px 20px;
   border-radius: 6px;
   display: block;
-  background: #eff3ff;
-  color: #1538b6;
+  background: #f9efd9;
+  color: #10254a;
   font-weight: 700;
 }
 .plus:hover {
-  background: #e4eaff;
+  background: #f9efd9;
 }
 #movie video {
   background: #091129;
@@ -2572,4 +2565,54 @@ figure .credit,
   #verif .see {
     min-height: 27px;
   }
+}
+/* La une · SeneSource */
+.brand b span,.tag:not(.tv-label),.ancien .cat{color:#78520d}
+.promise{border-bottom:3px solid var(--gold)}
+.message{padding-inline:14px}
+.message strong{color:#fffbf3}
+.menurow .tv .ico,.tv-label svg{background:var(--gold);color:var(--ink)}
+.current:after,.title h2:before,.section h2:before{background:var(--gold)}
+.symbol:hover,.tickerControls button:hover{background:#eee2c6}
+.category,.flash{background:var(--gold);color:var(--ink)}
+.flash i{background:var(--ink);box-shadow:none}
+.ticker{background:#f9efd9}
+h1 span{color:#78520d}
+.lecture-une{display:flex;align-items:center;gap:0 18px;flex-wrap:wrap;margin-top:5px}
+.lecture-une .lecture-actions.compact{margin-top:0}
+.lecture-une .audio-bref button{font-weight:700}
+.lecture-une .audio-bref{padding-right:16px;position:relative}
+.lecture-une .audio-bref:after{content:"";width:1px;height:16px;background:#c8b484;position:absolute;right:0}
+#affaires .title{margin-bottom:21px}
+#affaires .see{flex:none;min-height:34px}
+#affaires .title h2{font:700 clamp(1.62rem,2.85vw,2.6rem)/1.1 var(--serif);letter-spacing:-.04em;padding-top:6px}
+#affaires .title h2:before{display:none}
+#affaires{border-top:4px solid var(--gold);padding-top:10px}
+#affaires .title{border-color:var(--rule);border-width:1px}
+#nouveautes:not([hidden]){display:block;width:100%;background:#10254a;color:#fffbf3;border-left:5px solid #f2b827;text-align:left;font-size:.95rem;padding:12px 15px;margin:14px auto;font-weight:700}
+#maj.change{background:var(--gold);color:var(--ink)}
+.tag span,.brief .tag span{color:#42506a}
+.tell{background:#f9efd9;border:1px solid #dfc180}
+.tell .bubble{color:var(--gold)}
+.chapters time{color:#f9d675}
+.tag,.tag span,.brief .tag span{font-size:clamp(.74rem,.9vw,.86rem)}
+@media(max-width:1120px){.menurow{gap:9px}.menurow .practical-nav{display:none}}
+@media(max-width:760px){
+ .promise .decor{width:25vw;left:0;height:100%;opacity:.8;transform:none;mask-image:linear-gradient(to right,black,transparent 65%)}
+ .promise .decor:last-of-type{left:auto;right:0;transform:scaleX(-1)}
+ .menurow{font-size:clamp(11px,3.25vw,15px);gap:5px}
+ .lecture-une{gap:0 14px}
+ .lecture-une .audio-bref:after{display:none}
+ .lecture-une .audio-bref{padding-right:0}
+ .lecture-une .audio-bref button{font-size:13px}
+ .lecture-une .lecture-actions.compact{gap:12px}
+ #affaires .title{gap:10px;margin-bottom:16px}
+ #affaires .title h2{max-width:18ch}
+ .section{margin:26px 0}
+ .tell{padding:14px}
+}
+@media(max-width:500px){
+ .lecture-une .audio-bref{order:2}
+ .lecture-une .audio-bref button{font-size:14px;min-height:38px}
+ .lecture-une .lecture-actions.compact{font-size:14px;gap:18px}
 }

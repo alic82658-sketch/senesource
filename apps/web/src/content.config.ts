@@ -55,6 +55,11 @@ const dossiers = defineCollection({
       misAJourLe: dateISO.optional(),
       misAJourA: dateHeureISO.optional(),
       resume: z.string().optional(),
+      suivi: z.object({
+        sujet: z.string(), depart: z.string(), suite: z.string(),
+        attente: z.string(), portrait: z.string().startsWith('/'), date: dateISO,
+      }).optional(),
+      audioBref: z.string().optional(),
 
       affirmation: z
         .object({

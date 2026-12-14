@@ -333,6 +333,9 @@ function listerSuivis() {
   const liste = $('#selection');
   const badge = $('#maj');
   const extra = selection.filter((a) => saved[a.dataset.id] !== a.dataset.revision);
+  const retour=$('#nouveautes');
+  retour.hidden=!extra.length;
+  retour.textContent=extra.length===1?'Du nouveau dans votre dossier · '+extra[0].querySelector('strong').textContent:extra.length+' de vos dossiers ont évolué. Voir les mises à jour';
   badge.hidden = !selection.length;
   badge.classList.toggle('change', !!extra.length);
   badge.textContent = extra.length || selection.length;

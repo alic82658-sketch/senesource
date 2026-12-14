@@ -1,4 +1,5 @@
 ---
+import ResumeAudio from '../../components/une/ResumeAudio.astro';
 import OutilsLecture from '../../components/une/OutilsLecture.astro';
 import Base from '../../layouts/Base.astro';
 import EnTete from '../../components/layout/EnTete.astro';
@@ -79,6 +80,7 @@ const ogImage = d.illustration
   : undefined;
 const urlCanonique = new URL(Astro.url.pathname, Astro.site).href;
 const jsonLd = articleLD({
+  redaction: !!d.suivi,
   site: Astro.site!,
   urlCanonique,
   titre: d.titre,
@@ -106,15 +108,17 @@ const jsonLd = articleLD({
   <article class="article">
     <header class="article-tete">
       <a class="mes-dossiers" href="/#suivis">Mes dossiers</a>
-      <p class="categorie">{d.categorie}</p>
+      <p class="categorie">{d.suivi?<a href="/suivi/">Qu’est devenue cette affaire ?</a>:d.categorie}</p>
       <h1>{d.titre}</h1>
       {intro && <p class="chapô">{intro}</p>}
       <div class="meta">
-        <span>Par {AUTEUR}</span>
+        <span>{d.suivi ? (d.version===1?'Par la rédaction de SeneSource':'Article de '+AUTEUR+' · Suivi par SeneSource') : 'Par '+AUTEUR}</span>
         {ligneDate && <span>{ligneDate}</span>}
         <span>{d.rubrique}</span>
       </div>
       <OutilsLecture dossier={d} />
+      {intro && <ResumeAudio texte={d.audioBref??intro}/>}
+      {d.suivi && <p class="point-suite"><strong>Prochain point à vérifier</strong> {d.suivi.attente}</p>}
     </header>
 
     {d.illustration && (
@@ -216,6 +220,7 @@ const jsonLd = articleLD({
 
         <section class="transparence">
           <a style="display:inline-block;color:#1439ad;margin-bottom:18px;font-weight:600" href={'mailto:contact@senesource.com?subject='+encodeURIComponent('Complément ou correction • '+d.titre)+'&body='+encodeURIComponent(urlCanonique+'\n\n')}>Une correction ou une source ? Écrivez-nous →</a>
+          {d.suivi && <p><a href="/suivi/">Retrouver les autres affaires suivies</a></p>}
           <h2>Ce qu’on suit encore</h2>
           <p>
             Cet article sera mis à jour si de nouveaux documents officiels, décisions ou données plus solides modifient ce que l’on sait aujourd’hui.
@@ -345,4 +350,14 @@ const jsonLd = articleLD({
     .associes-entete span { display: block; margin-top: 7px; }
     .associe h3 { font-size: 19px; }
   }
-</style>
+.article .sources{background:#fbf1d9;border-radius:6px}
+  .article .meta,.article figcaption,.sources small{font-size:12px;line-height:1.5}
+  .article .categorie{color:#755108;font-size:12px;margin-bottom:15px}
+  .categorie a,.transparence a,.article .lecture :global(.article-body a){color:#10254a!important;text-decoration:underline;text-decoration-color:#b48222;text-underline-offset:.22em}
+  .article .point-suite{margin-top:12px;font:400 15px/1.4 var(--ss-font-sans);border-left:3px solid #f2b827;padding:8px 14px;background:#faf0d9}
+  .point-suite strong{display:block;margin-bottom:3px;font-weight:700}
+  .lecture :global(details summary){cursor:pointer;font-weight:600;padding:15px 0;margin:16px 0;border-block:1px solid var(--ss-rule)}
+  .lecture :global(details[open]){font-size:.95em}
+  .article .sources li{overflow-wrap:anywhere}
+  .article .mes-dossiers{color:#10254a}
+  </style>

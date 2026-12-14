@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import EnTete from '../components/layout/EnTete.astro';
+import PiedDeSite from '../components/layout/PiedDeSite.astro';
+import Affaires from '../components/une/Affaires.astro';
+import {dossiersAvecPage} from '../lib/contenu';
+const dossiers=await dossiersAvecPage();
+---
+<Base titre="Qu’est devenue cette affaire ?" description="Au Sénégal, retrouvez les affaires qui ont fait la une, ce qui a changé depuis et les pièces que nous attendons encore.">
+<EnTete/>
+<main>
+<nav aria-label="Parcours"><a href="/">À la une</a><a href="/#suivis">Mes dossiers</a></nav>
+<h1>Qu’est devenue <em>cette affaire&nbsp;?</em></h1>
+<p>Vous vous souvenez du début de l’histoire. Voici la suite, avec les dates et les sources. Suivez un dossier pour repérer les nouveautés à votre prochaine visite sur cet appareil.</p>
+<Affaires dossiers={dossiers} />
+<small>Images d’archives · Cheikh Bara Ndiaye, <a href="https://youtu.be/5yNlVJZQKXA">Jallale TV</a>. Reug Reug, photo transmise à SeneSource.</small>
+<aside><strong>Quelle affaire devrions-nous reprendre&nbsp;?</strong><a href="mailto:contact@senesource.com?subject=Une%20affaire%20%C3%A0%20suivre">Proposer un dossier</a></aside>
+</main>
+<PiedDeSite contenu="centre"/>
+</Base>
+<style>
+main{width:min(1100px,92%);margin:0 auto 42px}nav,aside{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+nav{font-weight:600;font-size:14px;margin:26px 0 35px}
+a{text-decoration:underline;text-decoration-color:#bb8420;text-underline-offset:4px}
+h1{font:700 clamp(2.6rem,5.4vw,4.7rem)/1.04 var(--ss-font-serif);letter-spacing:-.046em}
+em{white-space:nowrap;background:linear-gradient(transparent 68%,#f2b827 68% 79%,transparent 79%)}
+p{font:400 1.12rem/1.48 var(--ss-font-sans);max-width:66ch;margin:12px 0 35px;color:#394964}
+small{display:block;margin-top:15px;color:#495671}aside{margin-top:30px;color:#fffbf3;background:#10254a;padding:24px;border-radius:8px}
+aside strong{font:700 1.6rem/1.2 var(--ss-font-serif)}aside a{color:#ffcf58;font-weight:600}
+</style>

@@ -7,6 +7,7 @@ const { courante = '' } = Astro.props;
 <nav class="rubriques" aria-label="Rubriques">
   <div class="rubriques-fondu" aria-hidden="true"></div>
   <div class="rubriques-interieur">
+    <a class="rubrique-lien suivi-lien" href="/suivi/" aria-current={Astro.url.pathname==="/suivi/"?"page":undefined}>Le suivi</a>
     {RUBRIQUES.map((rubrique) => (
       <a
         class:list={['rubrique-lien', { 'rubrique-lien--courante': courante === rubrique.slug }]}
@@ -68,4 +69,6 @@ const { courante = '' } = Astro.props;
     }
     .rubrique-lien { font-size: 10px; }
   }
+.rubrique-lien.suivi-lien{color:#10254a;box-shadow:0 3px #f2b827}
+  @media(min-width:1024px) and (max-width:1180px){.rubriques-interieur{gap:17px;padding-inline:18px}}
 </style>

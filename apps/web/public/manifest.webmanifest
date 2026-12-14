@@ -1,0 +1,8 @@
+{
+ "name":"SeneSource · L’actualité du Sénégal","short_name":"SeneSource","lang":"fr",
+ "description":"Pas de buzz. De l’info avec des sources.",
+ "id":"/","start_url":"/","scope":"/","display":"standalone",
+ "background_color":"#fffbf3","theme_color":"#10254a",
+ "icons":[{"src":"/icone-192.png","type":"image/png","sizes":"192x192"},{"src":"/icone-512.png","type":"image/png","sizes":"512x512"}],
+ "shortcuts":[{"name":"Qu’est devenue cette affaire ?","url":"/suivi/"},{"name":"Mes dossiers","url":"/#suivis"}]
+}

@@ -63,6 +63,9 @@ const canonicalURL = new URL(canonical ?? Astro.url.pathname, Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#10254a" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icone-192.png"/>
     <title>{titreComplet}</title>
     {description && <meta name="description" content={description} />}
     {robotsContent && <meta name="robots" content={robotsContent} />}

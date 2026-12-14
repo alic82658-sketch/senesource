@@ -241,6 +241,8 @@ export interface DossierChamps {
   misAJourLe?: DateISO;
   misAJourA?: DateHeureISO;
   resume?: string;
+  suivi?: { sujet: string; depart: string; suite: string; attente: string; portrait: string; date: string };
+  audioBref?: string;
 
   affirmation?: Affirmation;
   verdict?: VerdictRendu;

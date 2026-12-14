@@ -6,16 +6,16 @@
 
 :root {
   /* ---- Couleurs — palette fermée de onze valeurs (§1) ---- */
-  --ss-paper: #fdfdfc;      /* fond de toutes les pages */
-  --ss-paper-2: #f2eee6;    /* encadrés secondaires, citation officielle */
-  --ss-ink: #17161a;        /* titres, filets forts, pieds inversés */
-  --ss-ink-80: #33312c;     /* corps de texte long */
+  --ss-paper: #fffbf3;      /* fond de toutes les pages */
+  --ss-paper-2: #f8efd8;    /* encadrés secondaires, citation officielle */
+  --ss-ink: #10254a;        /* titres, filets forts, pieds inversés */
+  --ss-ink-80: #223452;     /* corps de texte long */
   --ss-ink-60: #57534b;     /* texte secondaire, résumés */
-  --ss-mid: #6b665d;        /* étiquettes mono, métadonnées */
+  --ss-mid: #4c5869;        /* étiquettes mono, métadonnées */
   --ss-hollow: #a19a8d;     /* contour du carré vide (pièce manquante) */
-  --ss-rule: #e0dbd1;       /* filet 1px courant */
-  --ss-ochre: #a2621b;      /* marque : n° de dossier, renvoi [n], chiffre-conséquence */
-  --ss-ochre-inv: #d9a25e;  /* ocre sur fond --ink uniquement */
+  --ss-rule: #d9d0bd;       /* filet 1px courant */
+  --ss-ochre: #795009;      /* marque : n° de dossier, renvoi [n], chiffre-conséquence */
+  --ss-ochre-inv: #f2b827;  /* ocre sur fond --ink uniquement */
   --ss-highlight: #f6e3c4;  /* surlignage d'un passage cité, page Document */
 
   /* ---- Valeurs relevées dans les gabarits normatifs (§4–§6) ----
@@ -27,7 +27,7 @@
 
   /* Écran inversé — formulaire de soumission (§5.6, seul écran inversé) */
   --ss-inv-filet: #4d4a43;
-  --ss-inv-filet-2: #33312c;   /* = --ss-ink-80, filets d'en-tête/pied du formulaire */
+  --ss-inv-filet-2: #223452;   /* = --ss-ink-80, filets d'en-tête/pied du formulaire */
   --ss-inv-label: #a79e90;
   --ss-inv-texte: #b5ac9d;
   --ss-inv-note: #7d766b;

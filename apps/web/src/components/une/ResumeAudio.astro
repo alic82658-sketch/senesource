@@ -1,0 +1,46 @@
+---
+interface Props { texte: string }
+const {texte}=Astro.props;
+---
+<div class="audio-bref" hidden data-texte={texte}>
+<button type="button" aria-pressed="false" title="Lecture vocale par votre appareil">
+<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M2 9h4l6-5v16l-6-5H2zM16 9a4 4 0 0 1 0 6M19 5a10 10 0 0 1 0 14"/></svg>
+<span>Écouter le résumé</span></button>
+<small role="status"></small>
+</div>
+<script>
+if ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
+ const engine = window.speechSynthesis;
+ for (const el of document.querySelectorAll<HTMLElement>('.audio-bref')){
+   const button=el.querySelector('button')!, text=el.querySelector('span')!, note=el.querySelector('small')!;
+   let active: SpeechSynthesisUtterance | null=null;
+   const stop=(message='')=>{
+     active=null; button.setAttribute('aria-pressed','false');
+     text.textContent='Écouter le résumé'; note.textContent=message;
+   };
+   const cancel=()=>{ if(active){stop();engine.cancel();} };
+   el.hidden=false;
+   button.onclick=()=>{
+     if(active){cancel();return;}
+     const voices=engine.getVoices();
+     const voice=voices.filter(v=>v.lang.startsWith('fr')).sort((a,b)=>Number(b.localService)-Number(a.localService))[0];
+     if(voices.length&&!voice){stop('Aucune voix française disponible sur cet appareil.');return;}
+     const utterance=new SpeechSynthesisUtterance(el.dataset.texte);
+     active=utterance; utterance.lang=voice?.lang??'fr-FR'; if(voice)utterance.voice=voice;
+     utterance.onend=()=>{if(utterance===active)stop();};
+     utterance.onerror=()=>{if(utterance===active)stop('Lecture indisponible sur cet appareil.');};
+     button.setAttribute('aria-pressed','true'); text.textContent='Arrêter la lecture';
+     note.textContent='Voix de votre appareil';
+     engine.speak(utterance);
+   };
+   window.addEventListener('pagehide',cancel);
+   document.addEventListener('play',cancel,true);
+ }
+}
+</script>
+<style>
+.audio-bref:not([hidden]){display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+button{font:600 14px/1.2 var(--ss-font-sans);display:inline-flex;align-items:center;gap:7px;min-height:40px;color:#10254a;cursor:pointer}
+button:hover{text-decoration:underline}button[aria-pressed=true]{color:#714802}
+small{font:400 13px/1.4 var(--ss-font-sans);color:#45536b}
+</style>

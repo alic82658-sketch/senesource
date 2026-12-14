@@ -1,4 +1,6 @@
 ---
+import ResumeAudio from '../components/une/ResumeAudio.astro';
+import Affaires from '../components/une/Affaires.astro';
 import Base from '../layouts/Base.astro';
 import { RUBRIQUES } from '../lib/rubriques';
 import { dossiersAvecPage, ponctuationInsecable, type Dossier } from '../lib/contenu';
@@ -10,7 +12,8 @@ import regions from '../components/une/electricite.json';
 import '../styles/une.css';
 
 const dossiers = await dossiersAvecPage();
-const une = dossiers.find(d=>d.statut==='publie')!;
+const parution = dossiers.find(d=>d.statut==='publie')!;
+const une = dossiers.find(d=>d.statut==='publie' && !d.suivi && (d.misAJourLe??d.ouvertLe)===(parution.misAJourLe??parution.ouvertLe))??parution;
 const photo = une.illustration;
 const hajj = une.slug==='072-hajj-2027-senegal-solde-pelerinage';
 const urlUne = '/article/'+une.slug+'/';
@@ -20,7 +23,7 @@ const jourEdition = new Date(dateDossier(une)).toLocaleDateString('fr-FR',{day:'
 ---
 <Base titre={'SeneSource — '+SITE_SLOGAN} description={SITE_DESCRIPTION}>
 <Fragment slot="head">
-  <meta name="theme-color" content="#153bc1" />
+
   {organisationEtSiteLD(Astro.site!).map(obj=><script is:inline type="application/ld+json" set:html={JSON.stringify(obj)} />)}
 </Fragment>
 
@@ -34,9 +37,10 @@ const jourEdition = new Date(dateDossier(une)).toLocaleDateString('fr-FR',{day:'
 <div class="promise"><Motif /><div class="message"><strong>Pas de buzz.</strong> <em>De l’info avec des sources.</em></div><Motif /></div>
 </header>
 <nav class="mainnav" aria-label="Parcourir SeneSource"><div class="wrap menurow">
-<a class="current" href="#une">À la une</a><a class="desk" href="#fil">Le fil</a><a href="#verif">Vérifications</a><a href="#regions">Régions</a><a href="#pratique">Vie pratique</a><a class="desk" href="/rubrique/politique/">Politique</a><a class="desk" href="/rubrique/economie/">Économie</a><a class="desk" href="/rubrique/sport/">Sport</a><button class="tv" data-time="0"><Icone nom="play" /> <span class="desk">SeneSource&nbsp;</span>TV</button>
+<a class="current" href="#une">À la une</a><a href="/suivi/">Le suivi</a><a href="#verif">Vérifications</a><a href="#regions">Régions</a><a class="practical-nav" href="#pratique">Vie pratique</a><a class="desk" href="/rubrique/politique/">Politique</a><a class="desk" href="/rubrique/economie/">Économie</a><a class="desk" href="/rubrique/sport/">Sport</a><button class="tv" data-time="0"><Icone nom="play" /> <span class="desk">SeneSource&nbsp;</span>TV</button>
 </div></nav>
 <main class="wrap">
+<button id="nouveautes" hidden data-open="favoris"></button>
 <section class="ticker" aria-label="Les titres du jour">
 <button type="button" class="flash" data-open="allnews"><i></i><span>Le fil<small>14 déc.</small></span></button>
 <div class="news-title" aria-live="off"><a id="instant" href="https://aps.sn/kaffrine-un-reseau-ambitionne-de-former-500-jeunes-aux-metiers-de-la-transformation-agroalimentaire/">À Kaffrine, un réseau veut former des jeunes à l’agroalimentaire</a></div>
@@ -60,7 +64,8 @@ const jourEdition = new Date(dateDossier(une)).toLocaleDateString('fr-FR',{day:'
     <a class="solid" href={urlUne}>Lire l’article <Icone nom="arrow" /></a>
     {une.pieces.length>0 && <a class="flat" id={hajj?'lire-document':undefined} href={hajj?'/une/hajj-2027-communique.jpeg':urlUne+'#sources'}><Icone nom="doc" /> {hajj?'Voir le communiqué':'Voir les sources'}</a>}
   </div>
-  <OutilsLecture dossier={une} accueil />
+  <div class="lecture-une"><ResumeAudio texte={une.audioBref??une.resume??une.titre} />
+  <OutilsLecture dossier={une} accueil /></div>
 </article>
 <aside class="feed" id="fil">
 <div class="title"><h2>Le fil <span class="petiteDate">du 14 déc.</span></h2><button class="see" data-open="allnews">Tout voir <Icone nom="next" /></button></div>
@@ -73,6 +78,10 @@ const jourEdition = new Date(dateDossier(une)).toLocaleDateString('fr-FR',{day:'
 <button class="tell" data-open="suggest"><span class="bubble"><Icone nom="ask" /></span><span><b>Une info à vérifier&nbsp;?</b><small>Proposez un sujet à la rédaction.</small></span><Icone nom="arrow" /></button>
 </aside>
 </div>
+<section id="affaires" class="section">
+<div class="title"><h2>Qu’est devenue cette affaire&nbsp;?</h2><a class="see" href="/suivi/">Le suivi <Icone nom="next" /></a></div>
+<Affaires dossiers={dossiers} accueil />
+</section>
 <section id="regions" class="region">
 <div class="regionImg"><img loading="lazy" decoding="async" src="/une/electricite.webp" alt="Une équipe pose une ligne électrique en zone rurale au Sénégal"><a class="credit" href="/article/002-electrification-rurale-senegal-6471-localites-2029/">SeneSource</a></div>
 <div class="figureText">
@@ -124,20 +133,26 @@ const jourEdition = new Date(dateDossier(une)).toLocaleDateString('fr-FR',{day:'
 </main>
 <footer class="wrap">
 <div class="footrow"><b>SeneSource · Édition du {jourEdition}</b><button data-open="suggest">Signaler une erreur</button><a href="/methode/">Notre méthode</a><button data-open="credits">Sources et images</button><a href="#debut">Haut de page ↑</a></div>
-<div class="footrow"><a href="/qui-sommes-nous/">Qui sommes-nous ?</a><a href="/mentions-legales/">Mentions légales</a><a href="/contribuer/">Contribuer</a><a href="/feed.xml">Flux RSS</a><a href="mailto:contact@senesource.com">contact@senesource.com</a></div>
+<div class="footrow"><a href="/qui-sommes-nous/">Qui sommes-nous ?</a><a href="/mentions-legales/">Mentions légales</a><a href="/contribuer/">Contribuer</a><button data-open="install">Installer SeneSource</button><a href="/feed.xml">Flux RSS</a><a href="mailto:contact@senesource.com">contact@senesource.com</a></div>
 <p>Les heures du fil correspondent aux publications citées, à l’heure de Dakar.</p>
 </footer>
 <dialog id="favoris" aria-label="Mes dossiers">
   <header>Mes dossiers</header>
-  <div class="pad"><p id="infoSuivi">Suivez un article pour le retrouver ici. Une pastille signalera ses mises à jour lors de votre prochaine visite sur cet appareil.</p>
+  <div class="pad"><a href="/suivi/">Qu’est devenue cette affaire ?</a><p id="infoSuivi">Suivez un article pour le retrouver ici. Une pastille signalera ses mises à jour lors de votre prochaine visite sur cet appareil.</p>
     <div id="selection" class="list"></div><a href="#archives">Parcourir les dossiers <Icone nom="arrow" /></a>
   </div>
 </dialog>
 <dialog id="menu" aria-label="Menu"><header>Parcourir SeneSource</header><div class="pad navlist">
-<a href="#une">À la une</a><button data-open="allnews">Le fil du 14 décembre</button><a href="#regions">Dans nos régions</a><a href="#verif">On a vérifié</a><a href="#pratique">Vie pratique</a><a href="#tv">SeneSource TV</a><a href="#archives">Tous les dossiers <Icone nom="arrow" /></a><button data-open="favoris">Mes dossiers</button>
+<a href="#une">À la une</a><a href="/suivi/">Qu’est devenue cette affaire ?</a><button data-open="allnews">Le fil du 14 décembre</button><a href="#regions">Dans nos régions</a><a href="#verif">On a vérifié</a><a href="#pratique">Vie pratique</a><a href="#tv">SeneSource TV</a><a href="#archives">Tous les dossiers <Icone nom="arrow" /></a><button data-open="favoris">Mes dossiers</button>
 {RUBRIQUES.map(r=><a href={'/rubrique/'+r.slug+'/'}>{r.nom} <Icone nom="next" /></a>)}
 <a href="/documents/">Documents <Icone nom="next" /></a><a href="/methode/">Notre méthode <Icone nom="next" /></a><button data-open="suggest">Une info à vérifier&nbsp;?</button>
-<button id="bigger" aria-pressed="false">Agrandir les textes</button></div></dialog>
+<button data-open="install">Installer SeneSource</button><button id="bigger" aria-pressed="false">Agrandir les textes</button></div></dialog>
+<dialog id="install" aria-label="Installer SeneSource"><header>Installer SeneSource</header><div class="pad">
+<h2>Retrouver la une sur votre téléphone</h2>
+<p><b>Sur iPhone</b>, dans Safari, ouvrez le menu de partage et choisissez « Sur l’écran d’accueil ».</p>
+<p><b>Sur Android</b>, ouvrez le menu de Chrome et choisissez « Ajouter à l’écran d’accueil » ou « Installer ».</p>
+<p>Les dossiers suivis restent dans le navigateur ou l’application que vous utilisez. Leur mise à jour est signalée à l’ouverture de la une.</p>
+</div></dialog>
 <dialog id="allnews" aria-label="Fil du 14 décembre 2026"><header>Le fil du 14 décembre 2026</header>
 <div class="pad"><p>Les horaires sont ceux des sources citées. Ouvrez un titre pour lire les faits et retrouver la publication d’origine.</p><div class="list" id="headlines">
 <a href="https://aps.sn/grande-muraille-verte-le-senegal-sest-acquitte-de-sa-contribution-statutaire-de-250-millions-de-francs-cfa-ministre/"><time>18:26</time><span>Le ministre de l’Environnement annonce le paiement de la cotisation du Sénégal à la Grande Muraille verte <small>APS</small></span></a>
@@ -164,7 +179,7 @@ const jourEdition = new Date(dateDossier(une)).toLocaleDateString('fr-FR',{day:'
 <div class="fact"><div class="tag red">16 h 54 · SeneNews</div><h3>Ce qu’a dit l’avocat</h3><p>SeneNews rapporte que, selon Me Ciré Clédor Ly, l’affaire aurait été classée sans suite.</p><a href="https://www.senenews.com/actualites/le-depute-cheikh-bara-ndiaye-est-libre-laffaire-classee-sans-suite_609561.html">Lire SeneNews <Icone nom="go" /></a></div>
 <div class="fact"><div class="tag green">17 h 58 · Senego</div><h3>Ce qu’a signé le procureur</h3><p>Dans son communiqué du 14 décembre, le parquet annonce la suspension des poursuites en l’état et ordonne la libération du député après la résolution de l’Assemblée nationale.</p><a href="https://senego.com/liberation-de-cheikh-bara-ndiaye-le-procureur-ibrahima-ndoye-evoque-une-suspension-des-poursuites_2034908.html">Lire Senego <Icone nom="go" /></a></div>
 <div class="result"><b>Ce que la pièce établit</b><p>Le député est libre. Le parquet parle d’une suspension des poursuites en l’état. Son communiqué ne mentionne aucun classement sans suite. Il ne se prononce pas sur sa culpabilité.</p></div>
-<button class="solid" data-open="doc"><Icone nom="doc" /> Lire le communiqué</button> <button class="flat" data-time="0"><Icone nom="play" /> Voir la vidéo</button><div class="refs"><a href="https://youtu.be/5yNlVJZQKXA">Réaction de Cheikh Bara Ndiaye · Jallale TV <Icone nom="go" /></a></div>
+<div class="refs"><a href="/article/073-cheikh-bara-ndiaye-suspension-poursuites/">Lire la chronologie et suivre cette affaire</a></div><button class="solid" data-open="doc"><Icone nom="doc" /> Lire le communiqué</button> <button class="flat" data-time="0"><Icone nom="play" /> Voir la vidéo</button><div class="refs"><a href="https://youtu.be/5yNlVJZQKXA">Réaction de Cheikh Bara Ndiaye · Jallale TV <Icone nom="go" /></a></div>
 </div></dialog>
 {hajj && <dialog id="pelerinage" aria-label="Communiqué sur le Hajj 2027">
 <header>Hajj 2027 · Le communiqué signé</header>
