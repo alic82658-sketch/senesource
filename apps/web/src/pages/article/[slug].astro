@@ -70,7 +70,7 @@ const ligneDate = datePub
 const intro = ponctuationInsecable(d.resume ?? d.verdict?.resumeCourt ?? '');
 const etablies = d.preuves.filter((p) => p.etabli);
 const nonEtablies = d.preuves.filter((p) => !p.etabli);
-const description = intro || d.titre;
+const description = d.descriptionSEO ?? (intro || d.titre);
 
 // Aperçu (WhatsApp/moteurs) et données structurées — invisibles.
 // L’illustration éditoriale de l’article devient directement son image sociale.
@@ -80,7 +80,7 @@ const ogImage = d.illustration
   : undefined;
 const urlCanonique = new URL(Astro.url.pathname, Astro.site).href;
 const jsonLd = articleLD({
-  redaction: !!d.suivi,
+  redaction: !!d.suivi || !!d.auteurRedaction,
   site: Astro.site!,
   urlCanonique,
   titre: d.titre,
@@ -92,8 +92,11 @@ const jsonLd = articleLD({
 ---
 
 <Base
-  titre={d.titre}
+  titre={d.titreSEO ?? d.titre}
   description={description}
+  ogTitle={d.titreOG}
+  ogDescriptionOverride={d.descriptionOG}
+  ogAlt={d.altOG}
   ogType="article"
   ogImage={ogImage}
   publishedTime={d.publieA ?? d.ouvertLe}
@@ -112,7 +115,7 @@ const jsonLd = articleLD({
       <h1>{d.titre}</h1>
       {intro && <p class="chapô">{intro}</p>}
       <div class="meta">
-        <span>{d.suivi ? (d.version===1?'Par la rédaction de SeneSource':'Article de '+AUTEUR+' · Suivi par SeneSource') : 'Par '+AUTEUR}</span>
+        <span>{d.suivi ? (d.version===1?'Par la rédaction de SeneSource':'Article de '+AUTEUR+' · Suivi par SeneSource') : d.auteurRedaction ? 'Par la rédaction de SeneSource' : 'Par '+AUTEUR}</span>
         {ligneDate && <span>{ligneDate}</span>}
         <span>{d.rubrique}</span>
       </div>

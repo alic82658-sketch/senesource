@@ -33,13 +33,21 @@ sel.onchange = selectRegion;
 selectRegion();
 // Les brèves du fil correspondent à l’ordre des entrées datées de cette édition.
 const items = all('#headlines a');
-let position = items.findIndex((a) => a.href === $('#instant').href);
+let position = Math.max(0, items.findIndex((a) => a.href === $('#instant').href));
 function ticker(inc) {
+  if (!items.length) return;
   position = (position + items.length + inc) % items.length;
   const link = items[position],
     out = $('#instant');
   out.href = link.href;
-  out.textContent = shortHeadlines[position];
+  out.textContent = link.dataset.titre;
+  if (link.origin !== location.origin) {
+    out.target = '_blank';
+    out.rel = 'noopener noreferrer';
+  } else {
+    out.removeAttribute('target');
+    out.removeAttribute('rel');
+  }
   out.title = out.textContent;
 }
 $('#back').onclick = () => ticker(-1);
@@ -209,77 +217,6 @@ function results() {
   }
 }
 $('#q').oninput = results;
-const stories = [
-  [
-    'Le Sénégal a réglé sa cotisation à la Grande Muraille verte, selon le ministre',
-    'Aliou Gori Diouf, ministre de l’Environnement, a annoncé à Dakar que le Sénégal avait versé sa cotisation à l’agence panafricaine de la Grande Muraille verte.',
-    'La déclaration du ministre',
-    'Il s’agit de la contribution du Sénégal à l’agence. Le montant versé ne permet pas de mesurer les surfaces reboisées.',
-  ],
-  null,
-  [
-    'Le ministre veut doubler le fonds horticole',
-    'À Mbour, le ministre du Commerce, Serigne Gueye Diop, a dit avoir demandé à l’Agence de régulation des marchés de porter ce fonds de 1 à 2 milliards de francs CFA.',
-    'Une demande à distinguer du versement',
-    'Le ministre souhaite financer l’achat et le stockage des excédents de fruits et légumes. L’annonce seule ne prouve pas que les crédits supplémentaires sont déjà disponibles.',
-  ],
-  [
-    'Hajj 2027 au Sénégal, le montant du forfait est connu',
-    'La Délégation générale au pèlerinage annonce un prix de 4 450 000 F CFA par candidat pour la formule qu’elle organise.',
-    'Pour les candidats ayant versé un acompte',
-    'Le communiqué précise que les personnes ayant déjà versé 4 300 000 F CFA ont un solde de 150 000 F CFA. La RTS et l’APS rapportent les mêmes montants.',
-  ],
-  [
-    'À Danthiady, un projet de gestion des déchets ménagers',
-    'Dans la commune d’Ogo, région de Matam, le village de Danthiady travaille sur la collecte et la valorisation des déchets avec les habitants et les acteurs locaux.',
-    'Ce que l’on sait',
-    'Le projet est en cours. Son lancement ne suffit pas à établir la quantité de déchets déjà traités.',
-  ],
-  [
-    'À Kaffrine, un réseau veut former des jeunes à l’agroalimentaire',
-    'La présidente du Réseau agricole pour l’autonomisation des jeunes et des femmes, Awa Salane, a annoncé un projet de formation à la transformation de produits agricoles dans la région de Kaffrine.',
-    'Une formation annoncée',
-    'Le réseau prévoit de se déplacer dans les départements de la région. L’annonce porte sur un objectif de formation, pas sur un bilan de personnes déjà formées.',
-  ],
-  [
-    'Match nul dans le derby de Rufisque',
-    'AJEL et Teungueth FC ont fait match nul, un but partout, dimanche au stade Ngalandou Diouf. La rencontre comptait pour la neuvième journée du championnat sénégalais.',
-    'La série de Teungueth FC',
-    'Au terme de cette rencontre, le champion sortant restait sur quatre journées de championnat sans victoire, d’après l’APS.',
-  ],
-];
-const shortHeadlines = [
-  'Grande Muraille verte, le ministre annonce le paiement du Sénégal',
-  'Le parquet suspend les poursuites contre Cheikh Bara Ndiaye',
-  'Le ministre veut doubler le fonds horticole',
-  'Hajj 2027, le forfait est fixé à 4 450 000 F CFA',
-  'Des habitants de Danthiady mobilisés contre les déchets',
-  'À Kaffrine, un réseau veut former des jeunes à l’agroalimentaire',
-  'Derby de Rufisque, match nul entre AJEL et Teungueth FC',
-];
-function briefView(i) {
-  if (i === 1) {
-    show('compare');
-    return;
-  }
-  if (!stories[i]) return;
-  const [title, txt, tag, context] = stories[i];
-  $('#shortTime').textContent = 'APS · ' + items[i].querySelector('time').textContent;
-  $('#shortTitle').textContent = title;
-  $('#shortText').textContent = txt;
-  $('#shortLabel').textContent = tag;
-  $('#shortNote').textContent = context;
-  $('#shortSource').href = items[i].href;
-  show('short');
-}
-document.addEventListener('click', (ev) => {
-  const a = ev.target.closest('#instant, #headlines a, #matches a, a.brief');
-  if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
-  const i = items.findIndex((e) => e.href === a.href);
-  if (i < 0 || a.origin === location.origin || a.target === '_self') return;
-  ev.preventDefault();
-  briefView(i);
-});
 let timer = null,
   paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function interval() {

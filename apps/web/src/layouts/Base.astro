@@ -10,6 +10,9 @@ interface Props {
   ogType?: 'website' | 'article';
   /** Image d'aperçu (chemin ou absolu). Défaut : /og/default.png. */
   ogImage?: string;
+  ogTitle?: string;
+  ogDescriptionOverride?: string;
+  ogAlt?: string;
   /** Article : date de publication ISO (og article:published_time). */
   publishedTime?: string;
   /** Article : date de mise à jour ISO (og article:modified_time). */
@@ -32,6 +35,9 @@ const {
   canonical,
   ogType = 'website',
   ogImage,
+  ogTitle,
+  ogDescriptionOverride,
+  ogAlt,
   publishedTime,
   modifiedTime,
 } = Astro.props;
@@ -39,7 +45,7 @@ const {
 // Partage social (Open Graph / Twitter) — invisible, contrôle l'aperçu des
 // liens (WhatsApp, canal de distribution principal ; l'image d'aperçu est un
 // PNG car WhatsApp n'affiche pas les SVG). Image par défaut : logo sur fond.
-const ogDescription = description ?? SITE_DESCRIPTION;
+const ogDescription = ogDescriptionOverride ?? description ?? SITE_DESCRIPTION;
 const ogImageURL = new URL(ogImage ?? '/og/default.png', Astro.site);
 
 // `noindex` conserve son comportement historique (noindex, nofollow) ; une
@@ -75,13 +81,13 @@ const canonicalURL = new URL(canonical ?? Astro.url.pathname, Astro.site);
     <meta property="og:site_name" content={SITE_NOM} />
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:type" content={ogType} />
-    <meta property="og:title" content={titreComplet} />
+    <meta property="og:title" content={ogTitle ?? titreComplet} />
     <meta property="og:description" content={ogDescription} />
     <meta property="og:url" content={canonicalURL.href} />
     <meta property="og:image" content={ogImageURL.href} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={titre} />
+    <meta property="og:image:alt" content={ogAlt ?? titre} />
     {ogType === 'article' && publishedTime && (
       <meta property="article:published_time" content={publishedTime} />
     )}
@@ -89,7 +95,7 @@ const canonicalURL = new URL(canonical ?? Astro.url.pathname, Astro.site);
       <meta property="article:modified_time" content={modifiedTime} />
     )}
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={titreComplet} />
+    <meta name="twitter:title" content={ogTitle ?? titreComplet} />
     <meta name="twitter:description" content={ogDescription} />
     <meta name="twitter:image" content={ogImageURL.href} />
 

@@ -46,6 +46,12 @@ const dossiers = defineCollection({
       }),
       // Variante resserrée du titre pour le hero desktop en display-1 (§6.1)
       titreCourt: z.string().max(140).optional(),
+      titreSEO: z.string().optional(),
+      descriptionSEO: z.string().optional(),
+      titreOG: z.string().optional(),
+      descriptionOG: z.string().optional(),
+      altOG: z.string().optional(),
+      auteurRedaction: z.boolean().optional(),
       rubrique: z.string(),
       categorie: z.enum(CATEGORIES),
       statut: z.enum(['en_instruction', 'publie', 'archive']),

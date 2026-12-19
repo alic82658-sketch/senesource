@@ -232,6 +232,12 @@ export interface DossierChamps {
   type: TypeDossier;
   titre: string;
   titreCourt?: string;
+  titreSEO?: string;
+  descriptionSEO?: string;
+  titreOG?: string;
+  descriptionOG?: string;
+  altOG?: string;
+  auteurRedaction?: boolean;
   rubrique: string;
   categorie: Categorie;
   statut: StatutDossier;

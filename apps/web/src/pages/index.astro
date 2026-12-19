@@ -9,6 +9,7 @@ import OutilsLecture from '../components/une/OutilsLecture.astro';
 import Motif from '../components/une/Motif.astro';
 import Icone from '../components/une/Icone.astro';
 import regions from '../components/une/electricite.json';
+import breves from '../components/une/fil.json';
 import '../styles/une.css';
 
 const dossiers = await dossiersAvecPage();
@@ -19,7 +20,28 @@ const hajj = une.slug==='072-hajj-2027-senegal-solde-pelerinage';
 const urlUne = '/article/'+une.slug+'/';
 const dateDossier = (d: Dossier) => d.misAJourA ?? d.misAJourLe ?? d.publieA ?? d.ouvertLe ?? '';
 const court = (v: string) => v ? new Date(v).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Dakar'}) : '';
-const jourEdition = new Date(dateDossier(une)).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Dakar'});
+// L'édition reprend les dates éditoriales réelles, jamais la seule date du navigateur.
+type EntreeFil = { date: string; titre: string; categorie: string; source: string; url: string; image?: string; alt?: string };
+const fil: EntreeFil[] = [
+  ...dossiers.filter(d => d.statut === 'publie' && dateDossier(d)).map(d => ({
+    date: dateDossier(d), titre: d.titreCourt ?? d.titre, categorie: d.categorie,
+    source: 'SeneSource', url: '/article/'+d.slug+'/',
+    image: d.illustration?.src, alt: d.illustration?.alt,
+  })),
+  ...breves,
+].sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+const jourDakar = (v: string) => new Date(v).toLocaleDateString('en-CA',{timeZone:'Africa/Dakar',year:'numeric',month:'2-digit',day:'2-digit'});
+const dernierJour = jourDakar(fil[0].date);
+const titresJour = fil.filter(e => jourDakar(e.date) === dernierJour);
+const jourEdition = new Date(fil[0].date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Dakar'});
+const jourCourt = new Date(fil[0].date).toLocaleDateString('fr-FR',{day:'numeric',month:'short',timeZone:'Africa/Dakar'});
+const heureFil = (v:string) => v.includes('T') ? new Date(v).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Dakar'}) : '—';
+const autresTitres = titresJour.filter(e => e.url !== urlUne);
+const premierDossier = autresTitres.find(e => e.source === 'SeneSource');
+const choixLateral = autresTitres.slice(0,3);
+if (premierDossier && !choixLateral.includes(premierDossier)) choixLateral.splice(2, 1, premierDossier);
+const filLateral = choixLateral.length ? choixLateral : titresJour.slice(0,3);
+const premierTitre = titresJour[0];
 ---
 <Base titre={'SeneSource — '+SITE_SLOGAN} description={SITE_DESCRIPTION}>
 <Fragment slot="head">
@@ -41,9 +63,9 @@ const jourEdition = new Date(dateDossier(une)).toLocaleDateString('fr-FR',{day:'
 </div></nav>
 <main class="wrap">
 <button id="nouveautes" hidden data-open="favoris"></button>
-<section class="ticker" aria-label="Les titres du jour">
-<button type="button" class="flash" data-open="allnews"><i></i><span>Le fil<small>14 déc.</small></span></button>
-<div class="news-title" aria-live="off"><a id="instant" href="https://aps.sn/kaffrine-un-reseau-ambitionne-de-former-500-jeunes-aux-metiers-de-la-transformation-agroalimentaire/">À Kaffrine, un réseau veut former des jeunes à l’agroalimentaire</a></div>
+<section class="ticker" aria-label={'Les titres du '+jourEdition}>
+<button type="button" class="flash" data-open="allnews"><i></i><span>Le fil<small>{jourCourt}</small></span></button>
+<div class="news-title" aria-live="off"><a id="instant" href={premierTitre.url}>{premierTitre.titre}</a></div>
 <div class="tickerControls"><button aria-label="Titre précédent" id="back"><Icone nom="prev" /></button><button id="pause" aria-label="Suspendre le défilement"><b aria-hidden="true"></b></button><button aria-label="Titre suivant" id="next"><Icone nom="next" /></button></div>
 </section>
 <div class="layout">
@@ -68,12 +90,12 @@ const jourEdition = new Date(dateDossier(une)).toLocaleDateString('fr-FR',{day:'
   <OutilsLecture dossier={une} accueil /></div>
 </article>
 <aside class="feed" id="fil">
-<div class="title"><h2>Le fil <span class="petiteDate">du 14 déc.</span></h2><button class="see" data-open="allnews">Tout voir <Icone nom="next" /></button></div>
+<div class="title"><h2>Le fil <span class="petiteDate">du {jourCourt}</span></h2><button class="see" data-open="allnews">Tout voir <Icone nom="next" /></button></div>
 <div class="stream">
-<button class="brief" data-open="compare"><div class="cbnVideo"><img loading="lazy" decoding="async" src="/une/jallale-tv.webp" alt="Cheikh Bara Ndiaye face à la presse, image de Jallale TV"><b><Icone nom="play" /> 1:44</b></div><div><div class="tag red">Justice <span>Parquet de Dakar</span></div><h3>Cheikh Bara Ndiaye libéré, les poursuites suspendues</h3></div></button>
-<a class="brief" href="https://aps.sn/larm-le-fonds-de-commercialisation-des-produits-horticoles-devrait-passer-de-1-a-2-milliards-de-francs-cfa-ministre/"><img alt="Sacs d’oignons sur un marché, photo d’illustration SeneSource" loading="lazy" decoding="async" src="/illustrations/049-oignon-hausse-prix-sac.webp"><div><div class="tag green">Agriculture <span>17 h 38 · APS</span></div><h3>Le ministre du Commerce demande de doubler le fonds de soutien aux producteurs de fruits et légumes</h3></div></a>
-
-<a class="brief" href="https://aps.sn/ligue-1-le-derby-de-rufisque-ajel-tfc-se-solde-par-un-nul-1-1/"><div class="score" aria-hidden="true"><b>1 <i>–</i> 1</b><span>AJEL &nbsp; TFC</span></div><div><div class="tag red">Sport <span>08 h 45 · APS</span></div><h3>Match nul entre AJEL et Teungueth FC dans le derby de Rufisque</h3></div></a>
+{filLateral.map(entree => <a class="brief" href={entree.url}>
+  {entree.image ? <img alt={entree.alt ?? ''} loading="lazy" decoding="async" src={entree.image} /> : <div class="score" aria-hidden="true"><b>{entree.source}</b></div>}
+  <div><div class="tag blue">{entree.categorie} <span>{heureFil(entree.date)} · {entree.source}</span></div><h3>{entree.titre}</h3></div>
+</a>)}
 </div>
 <button class="tell" data-open="suggest"><span class="bubble"><Icone nom="ask" /></span><span><b>Une info à vérifier&nbsp;?</b><small>Proposez un sujet à la rédaction.</small></span><Icone nom="arrow" /></button>
 </aside>
@@ -143,7 +165,7 @@ const jourEdition = new Date(dateDossier(une)).toLocaleDateString('fr-FR',{day:'
   </div>
 </dialog>
 <dialog id="menu" aria-label="Menu"><header>Parcourir SeneSource</header><div class="pad navlist">
-<a href="#une">À la une</a><a href="/suivi/">Qu’est devenue cette affaire ?</a><button data-open="allnews">Le fil du 14 décembre</button><a href="#regions">Dans nos régions</a><a href="#verif">On a vérifié</a><a href="#pratique">Vie pratique</a><a href="#tv">SeneSource TV</a><a href="#archives">Tous les dossiers <Icone nom="arrow" /></a><button data-open="favoris">Mes dossiers</button>
+<a href="#une">À la une</a><a href="/suivi/">Qu’est devenue cette affaire ?</a><button data-open="allnews">Le fil du {jourEdition}</button><a href="#regions">Dans nos régions</a><a href="#verif">On a vérifié</a><a href="#pratique">Vie pratique</a><a href="#tv">SeneSource TV</a><a href="#archives">Tous les dossiers <Icone nom="arrow" /></a><button data-open="favoris">Mes dossiers</button>
 {RUBRIQUES.map(r=><a href={'/rubrique/'+r.slug+'/'}>{r.nom} <Icone nom="next" /></a>)}
 <a href="/documents/">Documents <Icone nom="next" /></a><a href="/methode/">Notre méthode <Icone nom="next" /></a><button data-open="suggest">Une info à vérifier&nbsp;?</button>
 <button data-open="install">Installer SeneSource</button><button id="bigger" aria-pressed="false">Agrandir les textes</button></div></dialog>
@@ -153,21 +175,10 @@ const jourEdition = new Date(dateDossier(une)).toLocaleDateString('fr-FR',{day:'
 <p><b>Sur Android</b>, ouvrez le menu de Chrome et choisissez « Ajouter à l’écran d’accueil » ou « Installer ».</p>
 <p>Les dossiers suivis restent dans le navigateur ou l’application que vous utilisez. Leur mise à jour est signalée à l’ouverture de la une.</p>
 </div></dialog>
-<dialog id="allnews" aria-label="Fil du 14 décembre 2026"><header>Le fil du 14 décembre 2026</header>
-<div class="pad"><p>Les horaires sont ceux des sources citées. Ouvrez un titre pour lire les faits et retrouver la publication d’origine.</p><div class="list" id="headlines">
-<a href="https://aps.sn/grande-muraille-verte-le-senegal-sest-acquitte-de-sa-contribution-statutaire-de-250-millions-de-francs-cfa-ministre/"><time>18:26</time><span>Le ministre de l’Environnement annonce le paiement de la cotisation du Sénégal à la Grande Muraille verte <small>APS</small></span></a>
-<a href="https://senego.com/liberation-de-cheikh-bara-ndiaye-le-procureur-ibrahima-ndoye-evoque-une-suspension-des-poursuites_2034908.html"><time>17:58</time><span>Cheikh Bara Ndiaye libéré, les poursuites suspendues en l’état <small>Senego</small></span></a>
-<a href="https://aps.sn/larm-le-fonds-de-commercialisation-des-produits-horticoles-devrait-passer-de-1-a-2-milliards-de-francs-cfa-ministre/"><time>17:38</time><span>Le ministre demande de doubler le fonds horticole <small>APS</small></span></a>
-<a href="/article/072-hajj-2027-senegal-solde-pelerinage/"><time>16:52</time><span>Le forfait du Hajj 2027 fixé à 4&#8239;450&#8239;000 F CFA <small>APS · Dossier SeneSource</small></span></a>
-<a href="https://aps.sn/matam-un-projet-mise-sur-la-gouvernance-locale-et-la-valorisation-des-dechets-pour-ameliorer-le-cadre-de-vie-a-danthiady/"><time>12:49</time><span>À Danthiady, dans la région de Matam, un projet pour mieux gérer les déchets ménagers <small>APS</small></span></a>
-<a href="https://aps.sn/kaffrine-un-reseau-ambitionne-de-former-500-jeunes-aux-metiers-de-la-transformation-agroalimentaire/"><time>09:54</time><span>À Kaffrine, un réseau agricole veut former des jeunes à la transformation des aliments <small>APS</small></span></a>
-<a href="https://aps.sn/ligue-1-le-derby-de-rufisque-ajel-tfc-se-solde-par-un-nul-1-1/"><time>08:45</time><span>Match nul entre AJEL et Teungueth FC à Rufisque <small>APS</small></span></a>
+<dialog id="allnews" aria-label={'Fil du '+jourEdition}><header>Le fil du {jourEdition}</header>
+<div class="pad"><p>Les heures correspondent aux publications citées, à Dakar. Ouvrez un titre pour consulter l’article ou la source d’origine.</p><div class="list" id="headlines">
+{titresJour.map(entree => <a href={entree.url} data-titre={entree.titre}><time datetime={entree.date}>{heureFil(entree.date)}</time><span>{entree.titre} <small>{entree.source} · {entree.categorie}</small></span></a>)}
 </div></div></dialog>
-<dialog id="short" aria-label="Résumé et sources"><header>Le fil du 14 décembre 2026</header><div class="pad">
-<div class="tag blue" id="shortTime"></div><h2 id="shortTitle"></h2>
-<p id="shortText"></p><div class="result"><b id="shortLabel"></b><p id="shortNote"></p></div>
-<div class="refs"><a id="shortSource" href="https://aps.sn/kaffrine-un-reseau-ambitionne-de-former-500-jeunes-aux-metiers-de-la-transformation-agroalimentaire/">Lire la dépêche de l’APS <Icone nom="go" /></a></div>
-<button class="flat" data-open="allnews">Tous les titres du jour <Icone nom="arrow" /></button></div></dialog>
 <dialog id="find" aria-label="Recherche"><header>Rechercher sur SeneSource</header><div class="pad"><input type="search" id="q" spellcheck="false" placeholder="Loyer, Hajj, électricité, région…" aria-label="Nom, sujet ou région"><p id="count" aria-live="polite"></p><div id="matches" class="list"></div></div></dialog>
 <dialog id="suggest" aria-label="Proposer une vérification"><header>Une info à vérifier&nbsp;?</header><div class="pad">
 <h2>Qu’avez-vous vu ou entendu&nbsp;?</h2><p>Signalez un message, une déclaration, un problème dans votre quartier ou un point à corriger dans un article. Évitez les données personnelles.</p>
